@@ -351,19 +351,25 @@ body {
 }
 
 .card-icon {
-  width: 30px;
-  height: 30px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .card-icon svg {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
+
+/* Card-specific icon colors */
+.card-icon.problem-icon { color: #d97706; }
+.card-icon.objectives-icon { color: #7c3aed; }
+.card-icon.methodology-icon { color: #7c3aed; }
+.card-icon.results-icon { color: #7c3aed; }
 
 .card-title {
   font-size: 20px;

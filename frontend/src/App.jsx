@@ -171,10 +171,10 @@ const NavItem = ({ item, active, onSelect }) => {
 }
 
 // ---------- Card ----------
-const Card = ({ title, Icon, iconBg, children }) => (
+const Card = ({ title, Icon, iconBg, iconClass, children }) => (
   <section className="card">
     <div className="card-header">
-      <span className="card-icon" style={{ backgroundColor: iconBg }}>{Icon}</span>
+      <span className={`card-icon ${iconClass}`} style={{ backgroundColor: iconBg }}>{Icon}</span>
       <h3 className="card-title">{title}</h3>
     </div>
     <ul>
@@ -267,20 +267,20 @@ export default function App() {
           </div>
 
           <div className="cards-grid">
-            <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7">
+            <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7" iconClass="problem-icon">
               <li>Scaling AI models in healthcare is computationally expensive and slow</li>
               <li>Current methods lack efficiency for real-time clinical analysis</li>
             </Card>
-            <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff">
+            <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff" iconClass="objectives-icon">
               <li>Develop a more efficient transformer-based model for healthcare data</li>
               <li>Reduce model latency while maintaining high diagnostic accuracy</li>
             </Card>
-            <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff">
+            <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff" iconClass="methodology-icon">
               <li>Proposed transformer architecture with attention optimization layers</li>
               <li>Trained on 50k anonymized clinical records using federated learning</li>
               <li>Optimized using model pruning and quantization techniques</li>
             </Card>
-            <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff">
+            <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff" iconClass="results-icon">
               <li>Achieved 94% accuracy on diagnosis prediction task</li>
               <li>42% faster inference time vs baseline models</li>
               <li>Reduced computational cost by 38%</li>
