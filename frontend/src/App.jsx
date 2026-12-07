@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import './index.css'
 
 // ---------- Inline SVG icons ----------
 const LogoMark = () => (
-  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" className="shrink-0">
+  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
     <rect width="36" height="36" rx="10" fill="#2563eb" />
     <path
       d="M10 12c0-1.1 0.9-2 2-2h4c1.1 0 2 0.9 2 2v4c0 1.1-0.9 2-2 2h-4c-1.1 0-2-0.9-2-2z"
@@ -12,10 +13,8 @@ const LogoMark = () => (
   </svg>
 )
 
-const NavIcon = ({ children, className = '' }) => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className={`shrink-0 ${className}`}>
-    {children}
-  </svg>
+const NavIcon = ({ children }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">{children}</svg>
 )
 
 const HomeIcon = () => (
@@ -54,12 +53,12 @@ const UploadIconActive = () => (
 )
 
 const SparklesIcon = () => (
-  <NavIcon className="text-litlens-primary">
+  <NavIcon className="sparkles-icon">
     <path d="M12 2l1 4h4l-3 2 1 4-3-2-3 2 1-4-3-2h4z" stroke="#6d28d9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </NavIcon>
 )
 const SparklesIconActive = () => (
-  <NavIcon className="text-white">
+  <NavIcon>
     <path d="M12 2l1 4h4l-3 2 1 4-3-2-3 2 1-4-3-2h4z" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </NavIcon>
 )
@@ -162,27 +161,23 @@ const NavItem = ({ item, active, onSelect }) => {
   const Comp = active ? item.ActiveIcon || item.Icon : item.Icon
   return (
     <button
-      className={`flex items-center gap-3 px-5 py-3.5 text-left rounded-xl transition-all ${
-        active
-          ? 'bg-litlens-primary text-white shadow-lg'
-          : 'text-litlens-textMuted hover:bg-white/5 hover:text-white'
-      }`}
+      className={`nav-item ${active ? 'active' : 'inactive'}`}
       onClick={() => onSelect(item.key)}
     >
       <Comp />
-      <span className="text-sm font-medium">{item.label}</span>
+      <span>{item.label}</span>
     </button>
   )
 }
 
 // ---------- Card ----------
-const Card = ({ title, Icon, colorClass, children }) => (
-  <section className="rounded-2xl bg-litlens-card border border-litlens-cardBorder p-5 shadow-card">
-    <div className="flex items-center gap-2.5 mb-3">
-      <span className={`shrink-0 ${colorClass}`}>{Icon}</span>
-      <h3 className="text-lg font-semibold text-litlens-textDark">{title}</h3>
+const Card = ({ title, Icon, children }) => (
+  <section className="card">
+    <div className="card-header">
+      <span className="card-icon">{Icon}</span>
+      <h3 className="card-title">{title}</h3>
     </div>
-    <ul className="list-disc list-inside space-y-1.5 text-sm text-litlens-textDark leading-relaxed">
+    <ul>
       {children}
     </ul>
   </section>
@@ -192,18 +187,18 @@ export default function App() {
   const [activeNav, setActiveNav] = useState('summary')
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="app">
       {/* ---------- Sidebar ---------- */}
-      <aside className="flex-shrink-0 w-64 bg-litlens-sidebar border-r border-white/5 shadow-sidebar flex flex-col">
-        <div className="flex items-center gap-3 px-5 py-5 border-b border-white/5">
+      <aside className="sidebar">
+        <div className="brand">
           <LogoMark />
-          <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">LitLens AI</h1>
-            <p className="text-xs text-litlens-textMuted">Research Smarter</p>
+          <div className="brand-info">
+            <h1>LitLens AI</h1>
+            <p>Research Smarter</p>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav className="nav">
           {NAV_ITEMS.map((item) => (
             <NavItem
               key={item.key}
@@ -214,108 +209,84 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="px-5 py-4 border-t border-white/5">
-          <div className="flex items-center gap-3">
-            <div className="relative shrink-0">
-              <img
-                src="https://api.dicebear.com/7.x/avataaars/svg?seed=Romaija"
-                alt="Romaija"
-                className="w-10 h-10 rounded-full border border-white/10"
-              />
-              <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-litlens-sidebar" />
+        <div className="profile-section">
+          <div className="profile-row">
+            <div className="profile-avatar">
+              R
+              <div className="profile-online" />
             </div>
-            <div>
-              <p className="text-sm font-medium text-white">Romaija</p>
-              <button className="flex items-center gap-1 text-xs text-litlens-textMuted hover:text-white transition-colors">
-                <EditIcon />
-                <span>Edit profile</span>
-              </button>
+            <div className="profile-info">
+              <p>Romaija</p>
             </div>
           </div>
+          <button className="edit-btn">
+            <EditIcon />
+            <span>Edit profile</span>
+          </button>
         </div>
       </aside>
 
       {/* ---------- Main ---------- */}
-      <main className="flex-1 flex flex-col overflow-hidden bg-litlens-main">
+      <main className="main">
         {/* Header */}
-        <header className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-litlens-main/60 backdrop-blur z-10 flex-shrink-0">
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1 min-w-0">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-litlens-textMuted">🔍</span>
-              <input
-                type="text"
-                placeholder="Search papers, authors..."
-                className="w-full px-4 py-2 pl-10 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder-litlens-textMuted focus:outline-none focus:border-litlens-primary transition-colors"
-              />
-            </div>
-            <div className="flex items-center gap-3 ml-2">
-              <button className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-litlens-textMuted hover:text-white transition-colors" aria-label="Notifications">
-                🔔
-              </button>
-              <div className="w-9 h-9 rounded-full bg-litlens-primary flex items-center justify-center text-white font-semibold text-sm shadow-md">
-                R
-              </div>
-            </div>
+        <header className="header">
+          <div className="search-wrapper">
+            <span className="search-icon">🔍</span>
+            <input
+              type="text"
+              placeholder="Search papers, authors..."
+              className="search-input"
+            />
+          </div>
+          <div className="header-actions">
+            <button className="notification-btn" aria-label="Notifications">
+              🔔
+            </button>
+            <div className="user-avatar">R</div>
           </div>
         </header>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto p-6 lg:p-8">
+        <div className="content">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 mb-6">
-            <button className="flex items-center gap-1 text-sm text-litlens-textMuted hover:text-white transition-colors">
+          <div className="breadcrumb">
+            <button className="breadcrumb-btn">
               <ChevronLeftIcon />
               <span>AI Summary</span>
             </button>
           </div>
 
           {/* Paper header */}
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-white mb-1 leading-tight">
+          <div className="paper-header">
+            <h2 className="paper-title">
               Deep Learning for Healthcare Analytics: A Transformer-Based Approach
             </h2>
-            <p className="text-sm text-litlens-textMuted">
+            <p className="paper-meta">
               Authors: Zhang et al. (2024) &bull; Published in IEEE Healthcare Informatics &bull; 12 pages
             </p>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-6">
-            {/* Left column: Problem + Methodology */}
-            <div className="flex flex-col gap-6 lg:w-1/2">
-              <Card
-                title="Problem"
-                Icon={WarningIcon}
-                colorClass="text-amber-500"
-              >
+          <div className="cards-grid">
+            {/* Left column */}
+            <div className="card-column">
+              <Card title="Problem" Icon={WarningIcon}>
                 <li>Scaling AI models in healthcare is computationally expensive and slow</li>
                 <li>Current methods lack efficiency for real-time clinical analysis</li>
               </Card>
-              <Card
-                title="Methodology"
-                Icon={BrainIcon}
-                colorClass="text-purple-500"
-              >
+              <Card title="Methodology" Icon={BrainIcon}>
                 <li>Proposed transformer architecture with attention optimization layers</li>
                 <li>Trained on 50k anonymized clinical records using federated learning</li>
                 <li>Optimized using model pruning and quantization techniques</li>
               </Card>
             </div>
 
-            {/* Right column: Objectives + Results */}
-            <div className="flex flex-col gap-6 lg:w-1/2">
-              <Card
-                title="Objectives"
-                Icon={TargetIcon}
-                colorClass="text-purple-600"
-              >
+            {/* Right column */}
+            <div className="card-column">
+              <Card title="Objectives" Icon={TargetIcon}>
                 <li>Develop a more efficient transformer-based model for healthcare data</li>
                 <li>Reduce model latency while maintaining high diagnostic accuracy</li>
               </Card>
-              <Card
-                title="Results"
-                Icon={ResultsIcon}
-                colorClass="text-purple-600"
-              >
+              <Card title="Results" Icon={ResultsIcon}>
                 <li>Achieved 94% accuracy on diagnosis prediction task</li>
                 <li>42% faster inference time vs baseline models</li>
                 <li>Reduced computational cost by 38%</li>
@@ -324,21 +295,19 @@ export default function App() {
           </div>
 
           {/* AI Summary section */}
-          <section className="mt-8 rounded-2xl bg-litlens-sidebar border border-white/10 p-6 shadow-card">
-            <div className="flex items-center gap-2.5 mb-4">
+          <section className="ai-summary">
+            <div className="ai-header">
               <SparklesIconActive />
-              <h3 className="text-xl font-bold text-white">AI Summary</h3>
-              <span className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-litlens-primary text-white text-xs font-medium border border-white/20">
-                Generated &bull; Just now
-              </span>
+              <h3 className="ai-title">AI Summary</h3>
+              <span className="ai-badge">Generated &bull; Just now</span>
             </div>
-            <p className="text-sm text-litlens-textMuted leading-relaxed mb-5">
+            <p className="ai-text">
               This paper introduces a transformer-based model optimized for healthcare analytics, addressing
               computational inefficiency in existing clinical AI systems. The approach leverages federated learning
               and model compression to improve speed and accuracy, showing strong promise for real-world healthcare
               applications while highlighting the need for further testing on diverse patient datasets.
             </p>
-            <button className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-litlens-primary text-white text-sm font-semibold rounded-xl hover:bg-litlens-primaryHover transition-all shadow-lg shadow-litlens-primary/25">
+            <button className="save-btn">
               <BookmarkIcon /> Save to Library
             </button>
           </section>
