@@ -355,14 +355,15 @@ body {
   height: 42px;
   flex-shrink: 0;
   border-radius: 10px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .card-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  display: block;
 }
 
 /* Card-specific icon colors */

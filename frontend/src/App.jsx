@@ -93,30 +93,30 @@ const CitationIcon = () => (
 )
 
 const WarningIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-    <path d="M13 2l9 16h-18z" stroke="#f59e0b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M13 8v2M13 16v2" stroke="#f59e0b" strokeWidth="1.6" strokeLinecap="round" />
+  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
+    <path d="M13 2l9 16h-18z" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M13 8v2M13 16v2" stroke="#d97706" strokeWidth="2" strokeLinecap="round" />
   </svg>
 )
 
 const TargetIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-    <circle cx="13" cy="13" r="10" stroke="#6d28d9" strokeWidth="1.6" />
-    <circle cx="13" cy="13" r="5" stroke="#6d28d9" strokeWidth="1.6" />
-    <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" />
+  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
+    <circle cx="13" cy="13" r="10" stroke="#7c3aed" strokeWidth="2" />
+    <circle cx="13" cy="13" r="5" stroke="#7c3aed" strokeWidth="2" />
+    <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" />
   </svg>
 )
 
 const BrainIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-    <path d="M13 4c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM8 10c-1.5 0-2-1-2-2s0.5-2 2-2M18 10c1.5 0 2-1 2-2s-0.5-2-2-2M8 16c-1.5 0-2 1-2 2s0.5 2 2 2M18 16c1.5 0 2 1 2 2s-0.5 2-2 2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
+    <path d="M13 4c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM8 10c-1.5 0-2-1-2-2s0.5-2 2-2M18 10c1.5 0 2-1 2-2s-0.5-2-2-2M8 16c-1.5 0-2 1-2 2s0.5 2 2 2M18 16c1.5 0 2 1 2 2s-0.5 2-2 2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
 const ResultsIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-    <path d="M6 20h2v-6h2v-4h2v-2h2v-8h2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8 20l2-2M10 14l2-2M12 10l2-2M14 8l2-2" stroke="#6d28d9" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
+    <path d="M6 20h2v-6h2v-4h2v-2h2v-8h2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M8 20l2-2M10 14l2-2M12 10l2-2M14 8l2-2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
