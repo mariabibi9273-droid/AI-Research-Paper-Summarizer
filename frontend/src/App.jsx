@@ -267,31 +267,24 @@ export default function App() {
           </div>
 
           <div className="cards-grid">
-            {/* Left column */}
-            <div className="card-column">
-              <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7">
-                <li>Scaling AI models in healthcare is computationally expensive and slow</li>
-                <li>Current methods lack efficiency for real-time clinical analysis</li>
-              </Card>
-              <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff">
-                <li>Proposed transformer architecture with attention optimization layers</li>
-                <li>Trained on 50k anonymized clinical records using federated learning</li>
-                <li>Optimized using model pruning and quantization techniques</li>
-              </Card>
-            </div>
-
-            {/* Right column */}
-            <div className="card-column">
-              <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff">
-                <li>Develop a more efficient transformer-based model for healthcare data</li>
-                <li>Reduce model latency while maintaining high diagnostic accuracy</li>
-              </Card>
-              <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff">
-                <li>Achieved 94% accuracy on diagnosis prediction task</li>
-                <li>42% faster inference time vs baseline models</li>
-                <li>Reduced computational cost by 38%</li>
-              </Card>
-            </div>
+            <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7">
+              <li>Scaling AI models in healthcare is computationally expensive and slow</li>
+              <li>Current methods lack efficiency for real-time clinical analysis</li>
+            </Card>
+            <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff">
+              <li>Develop a more efficient transformer-based model for healthcare data</li>
+              <li>Reduce model latency while maintaining high diagnostic accuracy</li>
+            </Card>
+            <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff">
+              <li>Proposed transformer architecture with attention optimization layers</li>
+              <li>Trained on 50k anonymized clinical records using federated learning</li>
+              <li>Optimized using model pruning and quantization techniques</li>
+            </Card>
+            <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff">
+              <li>Achieved 94% accuracy on diagnosis prediction task</li>
+              <li>42% faster inference time vs baseline models</li>
+              <li>Reduced computational cost by 38%</li>
+            </Card>
           </div>
 
           {/* AI Summary section */}
