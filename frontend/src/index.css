@@ -320,7 +320,7 @@ body {
 .cards-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  gap: 20px;
   margin-bottom: 32px;
 }
 
@@ -330,31 +330,49 @@ body {
   }
 }
 
+.card-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .card {
   background-color: #ffffff;
   border: 1px solid #e4e4f7;
   border-radius: 12px;
-  padding: 20px;
+  padding: 24px;
   box-shadow: 0 4px 20px -4px rgba(2, 6, 23, 0.08), 0 1px 3px 0 rgba(2, 6, 23, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .card-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 12px;
 }
 
 .card-icon {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 .card-title {
   font-size: 20px;
   font-weight: 600;
   color: #0f172a;
+  flex: 1;
 }
 
 .card ul {
@@ -363,14 +381,14 @@ body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .card li {
   font-size: 14px;
   color: #0f172a;
-  line-height: 1.5;
-  padding-left: 20px;
+  line-height: 1.6;
+  padding-left: 22px;
   position: relative;
 }
 
@@ -380,6 +398,7 @@ body {
   left: 0;
   color: #6d28d9;
   font-weight: 700;
+  font-size: 14px;
 }
 
 /* ---------- AI Summary ---------- */
