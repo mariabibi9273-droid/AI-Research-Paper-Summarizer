@@ -364,16 +364,17 @@ export default function App() {
                   </defs>
 
                   {/* Central node - bigger */}
-                  <CitationNode label="Deep Learning" cx={250} cy={250} r={48} isCentral />
+                  <CitationNode label="Deep Learning" cx={250} cy={250} r={45} isCentral />
 
-                  {/* Surrounding nodes - equal distance (radius 180), equal size circles, text INSIDE */}
-                  <CitationNode label="AI in Medicine" cx={392} cy={140} r={68} />
-                  <CitationNode label="Healthcare Data ML" cx={430} cy={250} r={68} />
-                  <CitationNode label="Clinical NLP Methods" cx={405} cy={342} r={68} />
-                  <CitationNode label="Disease Prediction Models" cx={335} cy={409} r={68} />
-                  <CitationNode label="Biomedical Transformers" cx={250} cy={430} r={68} />
-                  <CitationNode label="Medical Imaging DL" cx={165} cy={409} r={68} />
-                  <CitationNode label="Explainable AI Health" cx={95} cy={342} r={68} />
+                  {/* Surrounding nodes - equal distance (radius 170), equal size circles, text INSIDE */}
+                  {/* Calculated using exact angles: 360/7 = 51.4° apart from center (250, 250) */}
+                  <CitationNode label="AI in Medicine" cx={383} cy={144} r={50} />
+                  <CitationNode label="Healthcare Data ML" cx={416} cy={288} r={50} />
+                  <CitationNode label="Clinical NLP Methods" cx={324} cy={403} r={50} />
+                  <CitationNode label="Disease Prediction Models" cx={176} cy={403} r={50} />
+                  <CitationNode label="Biomedical Transformers" cx={84} cy={288} r={50} />
+                  <CitationNode label="Medical Imaging DL" cx={117} cy={144} r={50} />
+                  <CitationNode label="Explainable AI Health" cx={250} cy={80} r={50} />
                 </svg>
 
                 <div className="network-stats">
