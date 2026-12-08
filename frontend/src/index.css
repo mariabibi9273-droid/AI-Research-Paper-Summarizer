@@ -503,6 +503,7 @@ body {
   display: flex;
   flex-direction: column;
   position: relative;
+  height: 100%;
 }
 
 .network-svg {
@@ -511,6 +512,7 @@ body {
   border-radius: 0 0 10px 10px;
   display: block;
   width: 100%;
+  height: 100%;
 }
 
 .network-stats {
@@ -574,6 +576,15 @@ body {
   width: 14px;
   height: 14px;
   accent-color: #6d28d9;
+}
+
+/* Equal sized citation panels */
+.citation-network-panel {
+  height: 680px;
+}
+
+.related-papers-panel {
+  height: 680px;
 }
 
 /* ---------- Responsive ---------- */

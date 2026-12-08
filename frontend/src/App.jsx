@@ -168,41 +168,37 @@ const PaperCard = ({ title, authors, tags, onView }) => (
 )
 
 // ---------- Citation node ----------
-const CitationNode = ({ label, x, y, isCentral }) => (
+const CitationNode = ({ label, cx, cy, r, isCentral }) => (
   <g className="citation-node-group">
     <line
-      x1={isCentral ? 250 : x}
-      y1={isCentral ? 250 : y}
-      x2={isCentral ? x : 250}
-      y2={isCentral ? y : 250}
+      x1={cx}
+      y1={cy}
+      x2={250}
+      y2={250}
       stroke="#6d28d9"
       strokeWidth="1.5"
-      opacity="0.6"
+      opacity="0.5"
     />
-    <g transform={`translate(${x},${y})`}>
-      <rect
-        x={isCentral ? -60 : -75}
-        y={isCentral ? -20 : -14}
-        width={isCentral ? 120 : 150}
-        height={isCentral ? 40 : 28}
-        rx={isCentral ? 20 : 14}
-        fill={isCentral ? '#6d28d9' : '#ffffff'}
-        stroke={isCentral ? '#8b5cf6' : '#e2e8f0'}
-        strokeWidth={isCentral ? 2 : 1}
-        filter={isCentral ? 'url(#glow)' : 'none'}
-      />
-      <text
-        x={isCentral ? 0 : -75 + 5}
-        y={isCentral ? 0 : -14 + 18}
-        textAnchor={isCentral ? 'middle' : 'start'}
-        fill={isCentral ? '#ffffff' : '#0f172a'}
-        fontSize={isCentral ? 14 : 12}
-        fontWeight={isCentral ? 700 : 500}
-        pointerEvents="none"
-      >
-        {label}
-      </text>
-    </g>
+    <circle
+      cx={cx}
+      cy={cy}
+      r={r}
+      fill={isCentral ? '#6d28d9' : '#ffffff'}
+      stroke={isCentral ? '#8b5cf6' : '#cbd5e1'}
+      strokeWidth={isCentral ? 3 : 2}
+    />
+    <text
+      x={cx}
+      y={cy}
+      textAnchor="middle"
+      dominantBaseline="middle"
+      fill={isCentral ? '#ffffff' : '#0f172a'}
+      fontSize={isCentral ? 11 : 10}
+      fontWeight={isCentral ? 700 : 600}
+      pointerEvents="none"
+    >
+      {label}
+    </text>
   </g>
 )
 
@@ -367,16 +363,16 @@ export default function App() {
                   </defs>
 
                   {/* Central node */}
-                  <CitationNode label="Deep Learning for Healthcare Analytics (2024)" x={250} y={250} isCentral />
+                  <CitationNode label="Deep Learning" cx={250} cy={250} r={30} isCentral />
 
-                  {/* Surrounding nodes */}
-                  <CitationNode label="AI in Medicine (2023)" x={330} y={130} />
-                  <CitationNode label="Healthcare Data ML (2024)" x={420} y={210} />
-                  <CitationNode label="Clinical NLP Methods (2023)" x={430} y={320} />
-                  <CitationNode label="Disease Prediction Models (2022)" x={400} y={430} />
-                  <CitationNode label="Biomedical Transformers (2022)" x={280} y={460} />
-                  <CitationNode label="Medical Imaging DL (2023)" x={150} y={430} />
-                  <CitationNode label="Explainable AI Health (2024)" x={80} y={320} />
+                  {/* Surrounding nodes - equal size circles, evenly placed around center */}
+                  <CitationNode label="AI in Medicine" cx={380} cy={150} r={20} />
+                  <CitationNode label="Healthcare Data ML" cx={450} cy={250} r={20} />
+                  <CitationNode label="Clinical NLP Methods" cx={420} cy={350} r={20} />
+                  <CitationNode label="Disease Prediction Models" cx={340} cy={420} r={20} />
+                  <CitationNode label="Biomedical Transformers" cx={250} cy={450} r={20} />
+                  <CitationNode label="Medical Imaging DL" cx={160} cy={420} r={20} />
+                  <CitationNode label="Explainable AI Health" cx={80} cy={350} r={20} />
                 </svg>
 
                 <div className="network-stats">
