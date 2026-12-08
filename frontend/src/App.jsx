@@ -124,7 +124,7 @@ const EditIcon = () => (
   </svg>
 )
 
-// ---------- Warning/Icon components for cards ----------
+// ---------- Warning/Icon components ----------
 const WarningIcon = () => (
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
     <path d="M13 2l9 16h-18z" stroke="#f59e0b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -185,10 +185,10 @@ const NavItem = ({ item, active, onSelect }) => {
 }
 
 // ---------- Card ----------
-const Card = ({ title, Icon, iconBg, iconClass, children }) => (
+const Card = ({ title, Icon, iconBg, children }) => (
   <section className="card">
     <div className="card-header">
-      <span className={`card-icon ${iconClass}`} style={{ backgroundColor: iconBg }}>{Icon}</span>
+      <span className="card-icon" style={{ backgroundColor: iconBg }}>{Icon}</span>
       <h3 className="card-title">{title}</h3>
     </div>
     <ul>
@@ -252,23 +252,26 @@ const CitationNode = ({ label, cx, cy, r, isCentral }) => (
 // ---------- Screen: AI Summary ----------
 const SummaryScreen = () => (
   <section className="screen-panel">
-    <div className="panel-header">
-      <div className="screen-actions">
-        <span className="screen-badge">Generated • Just now</span>
+    <div className="page-header">
+      <div className="page-breadcrumb">
+        <button className="breadcrumb-btn">
+          <ChevronLeftIcon />
+          <span>AI Summary</span>
+        </button>
       </div>
-      <h2 className="panel-title">Deep Learning for Healthcare Analytics: A Transformer-Based Approach</h2>
-      <p className="panel-subtitle">
+      <h2 className="page-title">Deep Learning for Healthcare Analytics: A Transformer-Based Approach</h2>
+      <p className="page-subtitle">
         Authors: Zhang et al. (2024) • Published in IEEE Healthcare Informatics • 12 pages
       </p>
     </div>
 
     <div className="cards-grid">
       <div className="card-column">
-        <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7" iconClass="problem-icon">
+        <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7">
           <li>Scaling AI models in healthcare is computationally expensive and slow</li>
           <li>Current methods lack efficiency for real-time clinical analysis</li>
         </Card>
-        <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff" iconClass="methodology-icon">
+        <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff">
           <li>Proposed transformer architecture with attention optimization layers</li>
           <li>Trained on 50k anonymized clinical records using federated learning</li>
           <li>Optimized using model pruning and quantization techniques</li>
@@ -276,11 +279,11 @@ const SummaryScreen = () => (
       </div>
 
       <div className="card-column">
-        <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff" iconClass="objectives-icon">
+        <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff">
           <li>Develop a more efficient transformer-based model for healthcare data</li>
           <li>Reduce model latency while maintaining high diagnostic accuracy</li>
         </Card>
-        <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff" iconClass="results-icon">
+        <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff">
           <li>Achieved 94% accuracy on diagnosis prediction task</li>
           <li>42% faster inference time vs baseline models</li>
           <li>Reduced computational cost by 38%</li>
