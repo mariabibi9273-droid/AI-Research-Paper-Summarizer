@@ -1,0 +1,1000 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LitLens AI - Login</title>
+
+    <style>
+
+        /* ===== BASIC SETTINGS ===== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f3ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+
+        .container {
+            width: 100%;
+            max-width: 1500px;
+            min-height: 680px;
+            height: calc(100vh - 36px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.16);
+        }
+
+        /* ===== LEFT PANEL ===== */
+
+        .left-panel {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                135deg,
+                #38236f 0%,
+                #292c83 55%,
+                #5140b5 100%
+            );
+
+            padding: 45px 55px;
+            color: white;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Background decorations */
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .circle-one {
+            width: 250px;
+            height: 250px;
+            background: rgba(125, 91, 231, 0.35);
+            top: -100px;
+            right: -70px;
+        }
+
+        .circle-two {
+            width: 350px;
+            height: 350px;
+            background: rgba(111, 79, 220, 0.22);
+            bottom: -220px;
+            left: -100px;
+        }
+
+        .circle-three {
+            width: 180px;
+            height: 180px;
+            background: rgba(166, 119, 255, 0.15);
+            bottom: -100px;
+            right: -60px;
+        }
+
+        .circle-four {
+            width: 35px;
+            height: 35px;
+            background: rgba(255,255,255,0.15);
+            bottom: 190px;
+            left: 55%;
+        }
+
+        /* ===== LOGO ===== */
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-icon {
+            width: 75px;
+            height: 75px;
+            flex-shrink: 0;
+            border-radius: 22px;
+            background: linear-gradient(
+                135deg,
+                #073b64,
+                #10b9a6
+            );
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-icon svg {
+            width: 58px;
+            height: 58px;
+        }
+
+        .logo-text h1 {
+            font-size: 35px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo-text p {
+            font-size: 17px;
+            color: #c8c3fa;
+            margin-top: 5px;
+        }
+
+        /* ===== ILLUSTRATION ===== */
+
+        .illustration {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            flex: 1;
+            min-height: 190px;
+        }
+
+        .brain-badge {
+            width: 155px;
+            height: 155px;
+            background: rgba(255,255,255,0.13);
+            border-radius: 45%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform: rotate(-8deg);
+            box-shadow: inset 0 0 30px rgba(255,255,255,0.08);
+        }
+
+        .brain-badge svg {
+            width: 95px;
+            height: 95px;
+            transform: rotate(8deg);
+        }
+
+        .sparkle {
+            position: absolute;
+            color: white;
+            font-size: 37px;
+        }
+
+        .sparkle-one {
+            top: 22%;
+            left: 63%;
+        }
+
+        .sparkle-two {
+            top: 42%;
+            left: 7%;
+            opacity: 0.45;
+        }
+
+        .sparkle-three {
+            bottom: 20%;
+            right: 8%;
+            opacity: 0.45;
+        }
+
+        .document-icon {
+            position: absolute;
+            top: 18%;
+            right: 10%;
+            opacity: 0.35;
+        }
+
+        .network-icon {
+            position: absolute;
+            bottom: 22%;
+            right: 18%;
+            opacity: 0.45;
+        }
+
+        /* ===== LEFT CONTENT ===== */
+
+        .left-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .left-content h2 {
+            font-size: clamp(38px, 4vw, 58px);
+            font-weight: 800;
+            line-height: 1.08;
+            margin-bottom: 22px;
+            letter-spacing: -1.5px;
+        }
+
+        .left-content p {
+            font-size: 18px;
+            line-height: 1.7;
+            color: #dedafa;
+        }
+
+        /* ===== RIGHT PANEL ===== */
+
+        .right-panel {
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 50px clamp(35px, 6vw, 85px);
+        }
+
+        .right-panel h2 {
+            font-size: clamp(38px, 4vw, 54px);
+            color: #111936;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: #4b5563;
+            font-size: 20px;
+            margin-bottom: 42px;
+        }
+
+        /* ===== FORM ===== */
+
+        .form-group {
+            margin-bottom: 27px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #252936;
+            font-size: 17px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            height: 66px;
+            padding: 15px 50px;
+            font-size: 17px;
+            background: #f0eff5;
+            border: 1px solid #d7d5df;
+            border-radius: 12px;
+            outline: none;
+            color: #333;
+            font-family: inherit;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #6250b5;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(98,80,181,0.12);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #62616d;
+        }
+
+        /* Input icons */
+
+        .input-icon {
+            position: absolute;
+            left: 17px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 23px;
+            height: 23px;
+            color: #747987;
+        }
+
+        /* Password eye */
+
+        .toggle-password {
+            position: absolute;
+            right: 17px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #747987;
+            display: flex;
+        }
+
+        .toggle-password svg {
+            width: 23px;
+            height: 23px;
+        }
+
+        /* ===== OPTIONS ===== */
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0 32px;
+            font-size: 16px;
+            color: #444653;
+            gap: 10px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 20px;
+            height: 20px;
+            accent-color: #5140b5;
+            cursor: pointer;
+        }
+
+        .forgot {
+            text-decoration: none;
+            color: #51418e;
+            font-weight: 600;
+        }
+
+        .forgot:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== LOGIN BUTTON ===== */
+
+        .login-btn {
+            width: 100%;
+            height: 74px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(
+                110deg,
+                #6049ba,
+                #5140b3
+            );
+            color: white;
+            font-size: 27px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 7px 18px rgba(81,64,179,0.25);
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(
+                110deg,
+                #5038a6,
+                #44339c
+            );
+            transform: translateY(-2px);
+        }
+
+        /* ===== SIGN UP ===== */
+
+        .signup-text {
+            text-align: center;
+            margin-top: 34px;
+            font-size: 18px;
+            color: #4b5563;
+        }
+
+        .signup-text a {
+            display: block;
+            margin-top: 15px;
+            color: #51418e;
+            font-size: 27px;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        /* ===== FOOTER ===== */
+
+        footer {
+            text-align: center;
+            margin-top: 45px;
+            color: #626575;
+            font-size: 15px;
+        }
+
+        /* ===== TABLET RESPONSIVENESS ===== */
+
+        @media (max-width: 950px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                height: auto;
+                min-height: calc(100vh - 24px);
+            }
+
+            .left-panel {
+                padding: 35px 25px;
+            }
+
+            .right-panel {
+                padding: 40px 28px;
+            }
+
+            .logo-icon {
+                width: 58px;
+                height: 58px;
+            }
+
+            .logo-text h1 {
+                font-size: 27px;
+            }
+
+            .logo-text p {
+                font-size: 14px;
+            }
+
+            .left-content h2 {
+                font-size: 38px;
+            }
+
+            .left-content p {
+                font-size: 15px;
+            }
+
+            .brain-badge {
+                width: 120px;
+                height: 120px;
+            }
+
+            .brain-badge svg {
+                width: 75px;
+                height: 75px;
+            }
+
+            .right-panel h2 {
+                font-size: 38px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .input-wrapper input {
+                height: 58px;
+            }
+
+            .login-btn {
+                height: 65px;
+                font-size: 23px;
+            }
+        }
+
+        /* ===== MOBILE RESPONSIVENESS ===== */
+
+        @media (max-width: 650px) {
+
+            body {
+                display: block;
+                padding: 0;
+            }
+
+            .container {
+                width: 100%;
+                min-height: 100vh;
+                height: auto;
+                grid-template-columns: 1fr;
+                border-radius: 0;
+            }
+
+            .left-panel {
+                min-height: 370px;
+                padding: 30px 25px;
+            }
+
+            .logo-icon {
+                width: 55px;
+                height: 55px;
+            }
+
+            .logo-icon svg {
+                width: 45px;
+                height: 45px;
+            }
+
+            .logo-text h1 {
+                font-size: 27px;
+            }
+
+            .logo-text p {
+                font-size: 14px;
+            }
+
+            .illustration {
+                min-height: 155px;
+            }
+
+            .brain-badge {
+                width: 105px;
+                height: 105px;
+            }
+
+            .brain-badge svg {
+                width: 68px;
+                height: 68px;
+            }
+
+            .left-content {
+                margin-bottom: 0;
+            }
+
+            .left-content h2 {
+                font-size: 34px;
+                margin-bottom: 12px;
+            }
+
+            .left-content p {
+                font-size: 14px;
+            }
+
+            .right-panel {
+                width: 100%;
+                padding: 42px 25px;
+            }
+
+            .right-panel h2 {
+                font-size: 35px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+                margin-bottom: 30px;
+            }
+
+            .form-group {
+                margin-bottom: 23px;
+            }
+
+            .input-wrapper input {
+                height: 58px;
+                font-size: 15px;
+            }
+
+            .options {
+                font-size: 14px;
+                margin-bottom: 27px;
+            }
+
+            .login-btn {
+                height: 60px;
+                font-size: 22px;
+            }
+
+            .signup-text {
+                font-size: 16px;
+            }
+
+            .signup-text a {
+                font-size: 24px;
+            }
+
+            footer {
+                margin-top: 35px;
+                font-size: 13px;
+            }
+        }
+
+        /* ===== SMALL MOBILE ===== */
+
+        @media (max-width: 380px) {
+
+            .left-panel {
+                min-height: 340px;
+                padding: 25px 18px;
+            }
+
+            .left-content h2 {
+                font-size: 29px;
+            }
+
+            .right-panel {
+                padding: 35px 20px;
+            }
+
+            .right-panel h2 {
+                font-size: 31px;
+            }
+
+            .options {
+                font-size: 12px;
+            }
+        }
+
+        /* ===== SHORT SCREENS ===== */
+
+        @media (max-height: 650px) and (min-width: 651px) {
+
+            body {
+                align-items: flex-start;
+            }
+
+            .container {
+                height: auto;
+                min-height: 620px;
+            }
+
+            .left-panel,
+            .right-panel {
+                padding-top: 30px;
+                padding-bottom: 30px;
+            }
+
+            .subtitle {
+                margin-bottom: 25px;
+            }
+
+            footer {
+                margin-top: 25px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- MAIN CONTAINER -->
+
+    <main class="container">
+
+        <!-- LEFT BRANDING PANEL -->
+
+        <section class="left-panel">
+
+            <!-- Background Decorations -->
+
+            <div class="circle circle-one"></div>
+            <div class="circle circle-two"></div>
+            <div class="circle circle-three"></div>
+            <div class="circle circle-four"></div>
+
+            <!-- Logo -->
+
+            <header class="logo">
+
+                <div class="logo-icon">
+
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+
+                        <path d="M35 5C19 5 7 17 7 34C7 46 15 56 27 59L39 45L52 18C48 10 42 5 35 5Z"
+                              fill="#082F59"/>
+
+                        <path d="M36 5C49 5 58 16 58 30C58 45 49 56 36 59C28 52 27 42 30 32C32 22 32 13 36 5Z"
+                              fill="#10BDA9"/>
+
+                        <path d="M18 45L31 30L42 15"
+                              stroke="#4CE2D0"
+                              stroke-width="2.5"
+                              stroke-linecap="round"/>
+
+                        <path d="M30 47L24 58"
+                              stroke="#4CE2D0"
+                              stroke-width="2.5"
+                              stroke-linecap="round"/>
+
+                        <path d="M43 12L46 18L52 21L46 24L43 30L40 24L34 21L40 18Z"
+                              fill="white"/>
+
+                        <circle cx="50" cy="10" r="2" fill="white"/>
+
+                    </svg>
+
+                </div>
+
+                <div class="logo-text">
+
+                    <h1>LitLens AI</h1>
+                    <p>Research Smarter</p>
+
+                </div>
+
+            </header>
+
+            <!-- Brain Illustration -->
+
+            <div class="illustration">
+
+                <div class="sparkle sparkle-one">✦</div>
+                <div class="sparkle sparkle-two">✧</div>
+                <div class="sparkle sparkle-three">✧</div>
+
+                <div class="document-icon">
+                    <svg width="45" height="55" viewBox="0 0 45 55"
+                         fill="none" stroke="#ffffff" stroke-width="2">
+
+                        <path d="M8 3H27L40 16V49H8V3Z"/>
+                        <path d="M27 3V16H40"/>
+                        <path d="M14 25H33M14 32H33M14 39H29"/>
+
+                    </svg>
+                </div>
+
+                <div class="brain-badge">
+
+                    <svg viewBox="0 0 100 100"
+                         fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+
+                        <path d="M48 16C37 7 23 15 25 28C13 31 12 47 21 54C12 67 21 82 35 79C39 91 50 88 50 78V22"
+                              stroke="white"
+                              stroke-width="4"
+                              stroke-linecap="round"/>
+
+                        <path d="M52 16C63 7 77 15 75 28C87 31 88 47 79 54C88 67 79 82 65 79C61 91 50 88 50 78V22"
+                              stroke="white"
+                              stroke-width="4"
+                              stroke-linecap="round"/>
+
+                        <path d="M27 39C39 34 40 47 33 52M25 61C37 57 42 67 39 75M73 39C61 34 60 47 67 52M75 61C63 57 58 67 61 75"
+                              stroke="white"
+                              stroke-width="3.5"
+                              stroke-linecap="round"/>
+
+                        <path d="M50 18V80"
+                              stroke="white"
+                              stroke-width="3"
+                              stroke-linecap="round"/>
+
+                    </svg>
+
+                </div>
+
+                <div class="network-icon">
+
+                    <svg width="60" height="60" viewBox="0 0 60 60"
+                         fill="none" stroke="white" stroke-width="2">
+
+                        <path d="M30 30L12 12M30 30L48 12M30 30L12 48M30 30L48 48"/>
+
+                        <circle cx="30" cy="30" r="5"/>
+                        <circle cx="12" cy="12" r="5"/>
+                        <circle cx="48" cy="12" r="5"/>
+                        <circle cx="12" cy="48" r="5"/>
+                        <circle cx="48" cy="48" r="5"/>
+
+                    </svg>
+
+                </div>
+
+            </div>
+
+            <!-- Left Main Content -->
+
+            <div class="left-content">
+
+                <h2>Your AI Research<br>Assistant</h2>
+
+                <p>
+                    Summarize. Compare. Discover. Explore<br>
+                    research papers smarter with LitLens AI.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- RIGHT LOGIN PANEL -->
+
+        <section class="right-panel">
+
+            <header>
+
+                <h2>Welcome Back</h2>
+
+                <p class="subtitle">
+                    Sign in to continue to LitLens AI
+                </p>
+
+            </header>
+
+            <!-- LOGIN FORM -->
+
+            <form id="loginForm">
+
+                <!-- Email -->
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <div class="input-wrapper">
+
+                        <svg class="input-icon"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+
+                            <rect x="2" y="4" width="20" height="16" rx="2"/>
+                            <path d="M2 6L12 13L22 6"/>
+
+                        </svg>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Password -->
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="input-wrapper">
+
+                        <svg class="input-icon"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7A5 5 0 0117 7V11"/>
+
+                        </svg>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            aria-label="Show password"
+                        >
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <path d="M1 12S5 4 12 4S23 12 23 12S19 20 12 20S1 12 1 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Remember Me and Forgot Password -->
+
+                <div class="options">
+
+                    <label class="remember">
+
+                        <input type="checkbox" name="remember">
+                        <span>Remember me</span>
+
+                    </label>
+
+                    <a href="#" class="forgot">
+                        Forgot password?
+                    </a>
+
+                </div>
+
+                <!-- Login Button -->
+
+                <button type="submit" class="login-btn">
+                    Log In
+                </button>
+
+            </form>
+
+            <!-- Sign Up -->
+
+            <div class="signup-text">
+
+                <p>Don't have an account?</p>
+
+                <a href="signup.html">Sign Up</a>
+
+            </div>
+
+            <!-- Footer -->
+
+            <footer>
+
+                <p>
+                    &copy; 2024 LitLens AI &bull; Student Project
+                </p>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // Show and Hide Password
+
+        const password = document.getElementById("password");
+
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+
+            if (password.type === "password") {
+
+                password.type = "text";
+
+                togglePassword.setAttribute("aria-label", "Hide password");
+
+            } else {
+
+                password.type = "password";
+
+                togglePassword.setAttribute("aria-label", "Show password");
+
+            }
+
+        });
+
+        // Login Form
+
+        document.getElementById("loginForm").addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            alert("Login form submitted successfully!");
+
+        });
+
+    </script>
+
+</body>
+
+</html>
