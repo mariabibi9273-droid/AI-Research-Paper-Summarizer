@@ -82,6 +82,12 @@ const RelatedIcon = () => (
     <path d="M3 10h14M10 3v14" stroke="#64748b" strokeWidth="1.4" />
   </NavIcon>
 )
+const RelatedIconActive = () => (
+  <NavIcon>
+    <rect x="3" y="3" width="14" height="14" stroke="#fff" strokeWidth="1.4" rx="1" />
+    <path d="M3 10h14M10 3v14" stroke="#fff" strokeWidth="1.4" />
+  </NavIcon>
+)
 
 const CitationIcon = () => (
   <NavIcon>
@@ -91,45 +97,18 @@ const CitationIcon = () => (
     <path d="M5 5c1.1 1.1 5 5 10 0" stroke="#64748b" strokeWidth="1.4" strokeLinecap="round" />
   </NavIcon>
 )
-
-const WarningIcon = () => (
-  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
-    <path d="M13 2l9 16h-18z" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M13 8v2M13 16v2" stroke="#d97706" strokeWidth="2" strokeLinecap="round" />
-  </svg>
+const CitationIconActive = () => (
+  <NavIcon>
+    <circle cx="5" cy="5" r="2" stroke="#fff" strokeWidth="1.4" fill="#fff" />
+    <circle cx="10" cy="8" r="2" stroke="#fff" strokeWidth="1.4" fill="#fff" />
+    <circle cx="15" cy="5" r="2" stroke="#fff" strokeWidth="1.4" fill="#fff" />
+    <path d="M5 5c1.1 1.1 5 5 10 0" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+  </NavIcon>
 )
 
-const TargetIcon = () => (
-  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
-    <circle cx="13" cy="13" r="10" stroke="#7c3aed" strokeWidth="2" />
-    <circle cx="13" cy="13" r="5" stroke="#7c3aed" strokeWidth="2" />
-    <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
-
-const BrainIcon = () => (
-  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
-    <path d="M13 4c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM8 10c-1.5 0-2-1-2-2s0.5-2 2-2M18 10c1.5 0 2-1 2-2s-0.5-2-2-2M8 16c-1.5 0-2 1-2 2s0.5 2 2 2M18 16c1.5 0 2 1 2 2s-0.5 2-2 2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const ResultsIcon = () => (
-  <svg viewBox="0 0 26 26" fill="none" className="card-svg">
-    <path d="M6 20h2v-6h2v-4h2v-2h2v-8h2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8 20l2-2M10 14l2-2M12 10l2-2M14 8l2-2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const CalendarIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <rect x="2" y="2" width="12" height="12" stroke="#94a3b8" strokeWidth="1.2" rx="1.5" />
-    <path d="M7 2v2M9 2v2" stroke="#94a3b8" strokeWidth="1.2" strokeLinecap="round" />
-  </svg>
-)
-
-const BookmarkIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <path d="M6 16V8.5L9 12.5 12 8.5V16z" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+const ExternalLinkIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <path d="M5 3h6v6M5 9l4-4" stroke="#6d28d9" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
@@ -153,8 +132,8 @@ const NAV_ITEMS = [
   { key: 'summary', label: 'AI Summary', Icon: SparklesIcon, ActiveIcon: SparklesIconActive },
   { key: 'compare', label: 'Compare', Icon: CompareIcon },
   { key: 'gap', label: 'Research Gap', Icon: ResearchIcon },
-  { key: 'related', label: 'Related Papers', Icon: RelatedIcon },
-  { key: 'citation', label: 'Citation Network', Icon: CitationIcon },
+  { key: 'related', label: 'Related Papers', Icon: RelatedIcon, ActiveIcon: RelatedIconActive },
+  { key: 'citation', label: 'Citation Network', Icon: CitationIcon, ActiveIcon: CitationIconActive },
 ]
 
 const NavItem = ({ item, active, onSelect }) => {
@@ -170,21 +149,88 @@ const NavItem = ({ item, active, onSelect }) => {
   )
 }
 
-// ---------- Card ----------
-const Card = ({ title, Icon, iconBg, iconClass, children }) => (
-  <section className="card">
-    <div className="card-header">
-      <span className={`card-icon ${iconClass}`} style={{ backgroundColor: iconBg }}>{Icon}</span>
-      <h3 className="card-title">{title}</h3>
+// ---------- Paper card ----------
+const PaperCard = ({ title, authors, tags, onView }) => (
+  <article className="paper-card">
+    <div className="paper-content">
+      <h4 className="paper-title">{title}</h4>
+      <p className="paper-meta">{authors}</p>
+      <div className="paper-tags">
+        {tags.map((tag, i) => (
+          <span key={i} className="paper-tag">{tag}</span>
+        ))}
+      </div>
     </div>
-    <ul>
-      {children}
-    </ul>
-  </section>
+    <button className="view-paper-btn" onClick={onView}>
+      View Paper <ExternalLinkIcon />
+    </button>
+  </article>
+)
+
+// ---------- Citation node ----------
+const CitationNode = ({ label, x, y, isCentral }) => (
+  <g className="citation-node-group">
+    <line
+      x1={isCentral ? 250 : x}
+      y1={isCentral ? 250 : y}
+      x2={isCentral ? x : 250}
+      y2={isCentral ? y : 250}
+      stroke="#6d28d9"
+      strokeWidth="1.5"
+      opacity="0.6"
+    />
+    <g transform={`translate(${x},${y})`}>
+      <rect
+        x={isCentral ? -60 : -75}
+        y={isCentral ? -20 : -14}
+        width={isCentral ? 120 : 150}
+        height={isCentral ? 40 : 28}
+        rx={isCentral ? 20 : 14}
+        fill={isCentral ? '#6d28d9' : '#ffffff'}
+        stroke={isCentral ? '#8b5cf6' : '#e2e8f0'}
+        strokeWidth={isCentral ? 2 : 1}
+        filter={isCentral ? 'url(#glow)' : 'none'}
+      />
+      <text
+        x={isCentral ? 0 : -75 + 5}
+        y={isCentral ? 0 : -14 + 18}
+        textAnchor={isCentral ? 'middle' : 'start'}
+        fill={isCentral ? '#ffffff' : '#0f172a'}
+        fontSize={isCentral ? 14 : 12}
+        fontWeight={isCentral ? 700 : 500}
+        pointerEvents="none"
+      >
+        {label}
+      </text>
+    </g>
+  </g>
 )
 
 export default function App() {
-  const [activeNav, setActiveNav] = useState('summary')
+  const [activeNav, setActiveNav] = useState('related')
+
+  const papers = [
+    {
+      title: 'Deep Learning for Healthcare Analytics',
+      authors: 'Smith, J., Patel, R., & Lee, K. • 2024 • Nature Medicine',
+      tags: ['Healthcare AI', 'Deep Learning', 'Diagnostics'],
+    },
+    {
+      title: 'AI Applications in Medical Diagnosis',
+      authors: 'Chen, L., Kumar, A., & Zhao, Y. • 2023 • IEEE Transactions',
+      tags: ['Medical Imaging', 'AI Detection', 'Classification'],
+    },
+    {
+      title: 'Machine Learning for Disease Prediction',
+      authors: 'Brown, T., Garcia, M. • 2023 • Springer Health',
+      tags: ['Predictive Modeling', 'Risk Assessment'],
+    },
+    {
+      title: 'Transformer Models in Biomedical NLP',
+      authors: 'Williams, R., & Kim, H. • 2022 • ACL Conference',
+      tags: ['NLP', 'Biomedical', 'Transformers'],
+    },
+  ]
 
   return (
     <div className="app">
@@ -248,62 +294,112 @@ export default function App() {
 
         {/* Scrollable content */}
         <div className="content">
-          {/* Breadcrumb */}
-          <div className="breadcrumb">
-            <button className="breadcrumb-btn">
-              <ChevronLeftIcon />
-              <span>AI Summary</span>
-            </button>
-          </div>
-
-          {/* Paper header */}
-          <div className="paper-header">
-            <h2 className="paper-title">
-              Deep Learning for Healthcare Analytics: A Transformer-Based Approach
-            </h2>
-            <p className="paper-meta">
-              Authors: Zhang et al. (2024) &bull; Published in IEEE Healthcare Informatics &bull; 12 pages
-            </p>
-          </div>
-
-          <div className="cards-grid">
-            <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7" iconClass="problem-icon">
-              <li>Scaling AI models in healthcare is computationally expensive and slow</li>
-              <li>Current methods lack efficiency for real-time clinical analysis</li>
-            </Card>
-            <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff" iconClass="objectives-icon">
-              <li>Develop a more efficient transformer-based model for healthcare data</li>
-              <li>Reduce model latency while maintaining high diagnostic accuracy</li>
-            </Card>
-            <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff" iconClass="methodology-icon">
-              <li>Proposed transformer architecture with attention optimization layers</li>
-              <li>Trained on 50k anonymized clinical records using federated learning</li>
-              <li>Optimized using model pruning and quantization techniques</li>
-            </Card>
-            <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff" iconClass="results-icon">
-              <li>Achieved 94% accuracy on diagnosis prediction task</li>
-              <li>42% faster inference time vs baseline models</li>
-              <li>Reduced computational cost by 38%</li>
-            </Card>
-          </div>
-
-          {/* AI Summary section */}
-          <section className="ai-summary">
-            <div className="ai-header">
-              <SparklesIconActive />
-              <h3 className="ai-title">AI Summary</h3>
-              <span className="ai-badge">Generated &bull; Just now</span>
+          {/* Page header */}
+          <div className="page-header">
+            <div className="page-breadcrumb">
+              <button className="breadcrumb-btn">
+                <ChevronLeftIcon />
+                <span>AI Summary</span>
+              </button>
             </div>
-            <p className="ai-text">
-              This paper introduces a transformer-based model optimized for healthcare analytics, addressing
-              computational inefficiency in existing clinical AI systems. The approach leverages federated learning
-              and model compression to improve speed and accuracy, showing strong promise for real-world healthcare
-              applications while highlighting the need for further testing on diverse patient datasets.
-            </p>
-            <button className="save-btn">
-              <BookmarkIcon /> Save to Library
-            </button>
-          </section>
+            <div className="page-title-wrapper">
+              <h2 className="page-title">Related Papers & Citation Network</h2>
+              <p className="page-subtitle">
+                Explore papers related to your research and their citation connections.
+              </p>
+            </div>
+          </div>
+
+          {/* Two column layout */}
+          <div className="network-grid">
+            {/* Left: Related Papers */}
+            <section className="panel related-papers-panel">
+              <div className="panel-header">
+                <h3 className="panel-title">Related Papers</h3>
+                <span className="panel-count">4 papers found</span>
+              </div>
+              <div className="paper-list">
+                {papers.map((paper, i) => (
+                  <PaperCard
+                    key={i}
+                    title={paper.title}
+                    authors={paper.authors}
+                    tags={paper.tags}
+                    onView={() => alert(`Opening: ${paper.title}`)}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {/* Right: Citation Network */}
+            <section className="panel citation-network-panel">
+              <div className="panel-header">
+                <div className="panel-icon">
+                  <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+                    <circle cx="13" cy="13" r="10" stroke="#6d28d9" strokeWidth="1.6" />
+                    <circle cx="13" cy="13" r="5" stroke="#6d28d9" strokeWidth="1.6" />
+                    <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="panel-title">Citation Network</h3>
+                  <p className="panel-subtitle">
+                    Citation connections for: Deep Learning for Healthcare Analytics (2024)
+                  </p>
+                </div>
+              </div>
+
+              <div className="network-visualizer">
+                <svg
+                  width="100%"
+                  height="340"
+                  viewBox="0 0 500 500"
+                  className="network-svg"
+                >
+                  <defs>
+                    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation="8" result="coloredBlur" />
+                      <feMerge>
+                        <feMergeNode in="coloredBlur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  {/* Central node */}
+                  <CitationNode label="Deep Learning for Healthcare Analytics (2024)" x={250} y={250} isCentral />
+
+                  {/* Surrounding nodes */}
+                  <CitationNode label="AI in Medicine (2023)" x={330} y={130} />
+                  <CitationNode label="Healthcare Data ML (2024)" x={420} y={210} />
+                  <CitationNode label="Clinical NLP Methods (2023)" x={430} y={320} />
+                  <CitationNode label="Disease Prediction Models (2022)" x={400} y={430} />
+                  <CitationNode label="Biomedical Transformers (2022)" x={280} y={460} />
+                  <CitationNode label="Medical Imaging DL (2023)" x={150} y={430} />
+                  <CitationNode label="Explainable AI Health (2024)" x={80} y={320} />
+                </svg>
+
+                <div className="network-stats">
+                  <span className="stat-item">
+                    <span className="stat-dot related" /> Nodes: 7
+                  </span>
+                  <span className="stat-separator">•</span>
+                  <span className="stat-item">
+                    <span className="stat-dot cited" /> Connections: 12
+                  </span>
+                </div>
+
+                <div className="network-legend">
+                  <label className="legend-item">
+                    <input type="radio" name="legend" defaultChecked /> Related Paper
+                  </label>
+                  <label className="legend-item">
+                    <input type="radio" name="legend" /> Cited Work
+                  </label>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
       </main>
     </div>
