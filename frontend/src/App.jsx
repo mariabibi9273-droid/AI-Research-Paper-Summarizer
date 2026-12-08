@@ -168,7 +168,7 @@ const PaperCard = ({ title, authors, tags, onView }) => (
 )
 
 // ---------- Citation node ----------
-const CitationNode = ({ label, cx, cy, r, isCentral, labelPosition }) => (
+const CitationNode = ({ label, cx, cy, r, isCentral }) => (
   <g className="citation-node-group">
     <line
       x1={cx}
@@ -187,35 +187,19 @@ const CitationNode = ({ label, cx, cy, r, isCentral, labelPosition }) => (
       stroke={isCentral ? '#8b5cf6' : '#cbd5e1'}
       strokeWidth={isCentral ? 3 : 2}
     />
-    {/* Central node label - inside */}
-    {isCentral && (
-      <text
-        x={cx}
-        y={cy}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fill="#ffffff"
-        fontSize={12}
-        fontWeight={700}
-        pointerEvents="none"
-      >
-        Deep Learning
-      </text>
-    )}
-    {/* Surrounding node labels - positioned outside */}
-    {!isCentral && labelPosition && (
-      <text
-        x={labelPosition.x}
-        y={labelPosition.y}
-        textAnchor={labelPosition.anchor}
-        fill="#334155"
-        fontSize={11}
-        fontWeight={600}
-        pointerEvents="none"
-      >
-        {label}
-      </text>
-    )}
+    {/* All labels INSIDE circles */}
+    <text
+      x={cx}
+      y={cy}
+      textAnchor="middle"
+      dominantBaseline="middle"
+      fill={isCentral ? '#ffffff' : '#0f172a'}
+      fontSize={isCentral ? 14 : 9}
+      fontWeight={isCentral ? 700 : 600}
+      pointerEvents="none"
+    >
+      {label}
+    </text>
   </g>
 )
 
@@ -379,18 +363,17 @@ export default function App() {
                     </filter>
                   </defs>
 
-                  {/* Central node */}
-                  <CitationNode label="Deep Learning" cx={250} cy={250} r={30} isCentral />
+                  {/* Central node - bigger */}
+                  <CitationNode label="Deep Learning" cx={250} cy={250} r={35} isCentral />
 
-                  {/* Surrounding nodes - equal size circles, evenly placed around center */}
-                  {/* Labels positioned OUTSIDE circles like sample image */}
-                  <CitationNode label="AI in Medicine" cx={380} cy={150} r={20} labelPosition={{ x: 380, y: 130, anchor: 'middle' }} />
-                  <CitationNode label="Healthcare Data ML" cx={450} cy={250} r={20} labelPosition={{ x: 465, y: 250, anchor: 'start' }} />
-                  <CitationNode label="Clinical NLP Methods" cx={420} cy={350} r={20} labelPosition={{ x: 430, y: 370, anchor: 'middle' }} />
-                  <CitationNode label="Disease Prediction Models" cx={340} cy={420} r={20} labelPosition={{ x: 340, y: 440, anchor: 'middle' }} />
-                  <CitationNode label="Biomedical Transformers" cx={250} cy={450} r={20} labelPosition={{ x: 250, y: 470, anchor: 'middle' }} />
-                  <CitationNode label="Medical Imaging DL" cx={160} cy={420} r={20} labelPosition={{ x: 160, y: 440, anchor: 'middle' }} />
-                  <CitationNode label="Explainable AI Health" cx={80} cy={350} r={20} labelPosition={{ x: 80, y: 370, anchor: 'middle' }} />
+                  {/* Surrounding nodes - equal distance (radius 160), equal size circles, text INSIDE */}
+                  <CitationNode label="AI in Medicine" cx={250} cy={90} r={28} />
+                  <CitationNode label="Healthcare Data ML" cx={383} cy={144} r={28} />
+                  <CitationNode label="Clinical NLP Methods" cx={416} cy={288} r={28} />
+                  <CitationNode label="Disease Prediction Models" cx={324} cy={403} r={28} />
+                  <CitationNode label="Biomedical Transformers" cx={176} cy={403} r={28} />
+                  <CitationNode label="Medical Imaging DL" cx={84} cy={288} r={28} />
+                  <CitationNode label="Explainable AI Health" cx={117} cy={144} r={28} />
                 </svg>
 
                 <div className="network-stats">
