@@ -194,7 +194,7 @@ const CitationNode = ({ label, cx, cy, r, isCentral }) => (
       textAnchor="middle"
       dominantBaseline="middle"
       fill={isCentral ? '#ffffff' : '#0f172a'}
-      fontSize={isCentral ? 14 : 9}
+      fontSize={isCentral ? 13 : 8.5}
       fontWeight={isCentral ? 700 : 600}
       pointerEvents="none"
     >
@@ -364,16 +364,16 @@ export default function App() {
                   </defs>
 
                   {/* Central node - bigger */}
-                  <CitationNode label="Deep Learning" cx={250} cy={250} r={35} isCentral />
+                  <CitationNode label="Deep Learning" cx={250} cy={250} r={48} isCentral />
 
-                  {/* Surrounding nodes - equal distance (radius 160), equal size circles, text INSIDE */}
-                  <CitationNode label="AI in Medicine" cx={250} cy={90} r={28} />
-                  <CitationNode label="Healthcare Data ML" cx={383} cy={144} r={28} />
-                  <CitationNode label="Clinical NLP Methods" cx={416} cy={288} r={28} />
-                  <CitationNode label="Disease Prediction Models" cx={324} cy={403} r={28} />
-                  <CitationNode label="Biomedical Transformers" cx={176} cy={403} r={28} />
-                  <CitationNode label="Medical Imaging DL" cx={84} cy={288} r={28} />
-                  <CitationNode label="Explainable AI Health" cx={117} cy={144} r={28} />
+                  {/* Surrounding nodes - equal distance (radius 180), equal size circles, text INSIDE */}
+                  <CitationNode label="AI in Medicine" cx={392} cy={140} r={68} />
+                  <CitationNode label="Healthcare Data ML" cx={430} cy={250} r={68} />
+                  <CitationNode label="Clinical NLP Methods" cx={405} cy={342} r={68} />
+                  <CitationNode label="Disease Prediction Models" cx={335} cy={409} r={68} />
+                  <CitationNode label="Biomedical Transformers" cx={250} cy={430} r={68} />
+                  <CitationNode label="Medical Imaging DL" cx={165} cy={409} r={68} />
+                  <CitationNode label="Explainable AI Health" cx={95} cy={342} r={68} />
                 </svg>
 
                 <div className="network-stats">
