@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LitLens AI - Sign In</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'Segoe UI', 'Arial', 'sans-serif'] },
+        colors: {
+          brand: {
+            purple: '#5B3EDB',
+            purpleDark: '#4C2FBF',
+            indigoDeep: '#2E1A8A',
+          },
+        },
+      },
+    },
+  };
+</script>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+/* ---------------- Icons ---------------- */
+function Sparkle({ className = "", style }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} style={style} fill="currentColor" aria-hidden="true">
+      <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" />
+    </svg>
+  );
+}
+
+function LogoIcon({ className = "" }) {
+  return (
+    <div
+      className={"rounded-[18px] flex items-center justify-center shadow-[0_8px_24px_rgba(14,143,160,0.35)] " + className}
+      style={{ background: 'linear-gradient(135deg,#1FC3AC 0%,#0E8FA0 42%,#4C2FBF 100%)' }}
+    >
+      <svg viewBox="0 0 24 24" className="w-7 h-7 text-white" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.8.8 1.3 1.5 1.5 2.5" />
+        <path d="M9 18h6" />
+        <path d="M10 22h4" />
+        <path d="M12 2v1.5" />
+        <path d="M19.5 4.5l-1 1" />
+        <path d="M4.5 4.5l1 1" />
+      </svg>
+    </div>
+  );
+}
+
+function DocIcon({ className = "" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+      <path d="M8 13h8" />
+      <path d="M8 17h8" />
+    </svg>
+  );
+}
+
+function MoleculeIcon({ className = "" }) {
+  return (
+    <svg viewBox="0 0 56 56" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <line x1="28" y1="8" x2="28" y2="22" />
+      <line x1="8" y1="28" x2="22" y2="28" />
+      <line x1="28" y1="28" x2="48" y2="28" />
+      <line x1="28" y1="28" x2="28" y2="48" />
+      <line x1="14" y1="14" x2="22" y2="22" />
+      <line x1="42" y1="14" x2="34" y2="22" />
+      <circle cx="28" cy="8" r="3.5" />
+      <circle cx="8" cy="28" r="3.5" />
+      <circle cx="48" cy="28" r="3.5" />
+      <circle cx="28" cy="48" r="3.5" />
+      <circle cx="14" cy="14" r="3" />
+      <circle cx="42" cy="14" r="3" />
+      <circle cx="28" cy="28" r="3.5" />
+    </svg>
+  );
+}
+
+function BrainIcon({ className = "" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+      <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+    </svg>
+  );
+}
+
+function MailIcon({ className = "" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
+function LockIcon({ className = "" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+function EyeIcon({ className = "" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/* ---------------- Left panel decorations ---------------- */
+function LeftDecorations() {
+  return (
+    <React.Fragment>
+      {/* soft abstract blobs */}
+      <div className="absolute -top-32 -right-28 w-[420px] h-[420px] rounded-full blur-[70px] opacity-40" style={{ background: '#6B54F0' }} />
+      <div className="absolute top-24 -left-24 w-[300px] h-[300px] rounded-full blur-[70px] opacity-30" style={{ background: '#3D2AA8' }} />
+      <div className="absolute bottom-24 -right-20 w-[340px] h-[340px] rounded-full blur-[70px] opacity-35" style={{ background: '#7C5CFF' }} />
+
+      {/* top right small blob */}
+      <div className="absolute top-16 right-16 w-40 h-40 rounded-full opacity-25 blur-[2px]" style={{ background: 'radial-gradient(circle at 30% 30%, #8B76FF, #4C2FBF)' }} />
+
+      {/* document icon */}
+      <DocIcon className="hidden md:block absolute top-[110px] right-[70px] w-11 h-14 text-white/25" />
+
+      {/* molecule icon */}
+      <MoleculeIcon className="hidden md:block absolute top-[46%] right-[60px] w-14 h-14 text-white/30" />
+
+      {/* small sparkles */}
+      <Sparkle className="hidden md:block absolute top-[34%] left-[54px] w-8 h-8 text-white/45" />
+      <Sparkle className="hidden md:block absolute top-[30%] left-[104px] w-4 h-4 text-white/35" />
+
+      {/* bottom right star cluster */}
+      <div className="hidden md:block absolute bottom-[110px] right-[90px] text-white/35">
+        <Sparkle className="w-14 h-14" />
+        <Sparkle className="absolute -top-4 -left-6 w-5 h-5" />
+        <Sparkle className="absolute bottom-0 -left-10 w-4 h-4" />
+      </div>
+
+      {/* small floating dot */}
+      <div className="hidden md:block absolute bottom-[190px] left-[46%] w-3.5 h-3.5 rounded-full bg-white/30" />
+
+      {/* waves at bottom */}
+      <svg viewBox="0 0 600 240" preserveAspectRatio="none" className="absolute bottom-0 left-0 w-full h-[42%] pointer-events-none" aria-hidden="true">
+        <path d="M0,96 C110,24 240,180 380,104 C480,50 545,128 600,92 L600,240 L0,240 Z" fill="rgba(124,92,255,0.30)" />
+        <path d="M0,150 C130,80 300,214 450,140 C520,106 565,166 600,146 L600,240 L0,240 Z" fill="rgba(139,111,255,0.38)" />
+        <path d="M0,196 C150,146 330,246 480,190 C540,168 575,206 600,196 L600,240 L0,240 Z" fill="rgba(160,138,255,0.32)" />
+      </svg>
+    </React.Fragment>
+  );
+}
+
+/* ---------------- Left panel ---------------- */
+function LeftPanel() {
+  return (
+    <div className="relative w-full md:w-[45%] overflow-hidden flex flex-col text-white bg-gradient-to-br from-[#2E1A8A] via-[#3B23AC] to-[#4C2FBF] min-h-[330px] md:min-h-0">
+      <LeftDecorations />
+
+      {/* logo */}
+      <div className="relative z-10 px-7 md:px-12 pt-7 md:pt-12">
+        <div className="flex items-center gap-4">
+          <LogoIcon className="w-12 h-12 md:w-14 md:h-14 shrink-0" />
+          <div>
+            <div className="text-white font-extrabold text-xl md:text-[30px] leading-none tracking-tight">LitLens AI</div>
+            <div className="text-[#B9AEF8] text-sm md:text-base font-medium mt-1.5">Research Smarter</div>
+          </div>
+        </div>
+      </div>
+
+      {/* center content */}
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-7 md:px-12 pb-10 md:pb-16 pt-8 md:pt-0">
+        {/* glowing blob + brain */}
+        <div className="relative mb-7 md:mb-9">
+          <div
+            className="w-[150px] h-[150px] md:w-[190px] md:h-[190px] rounded-full flex items-center justify-center"
+            style={{
+              background: 'radial-gradient(circle at 35% 30%, rgba(167,143,255,0.55), rgba(107,78,240,0.45) 55%, rgba(76,47,191,0.25) 100%)',
+              boxShadow: '0 0 60px rgba(139,111,255,0.45)',
+            }}
+          >
+            <BrainIcon className="w-[76px] h-[76px] md:w-[92px] md:h-[92px] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
+          </div>
+          <Sparkle className="absolute -top-3 right-2 w-8 h-8 md:w-9 md:h-9 text-white" />
+          <Sparkle className="absolute top-8 -right-4 w-4 h-4 text-white/90" />
+        </div>
+
+        <h1 className="text-white font-extrabold tracking-tight leading-[1.05] text-[34px] md:text-[54px]">
+          Your AI Research<br />Assistant
+        </h1>
+
+        <p className="mt-4 md:mt-5 text-[#C9C4F7] text-[15px] md:text-[17px] leading-relaxed max-w-[440px]">
+          Summarize. Compare. Discover. Explore<br className="hidden md:block" /> research papers smarter with LitLens AI.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Right panel ---------------- */
+function RightPanel() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
+
+  return (
+    <div className="w-full md:w-[55%] bg-[#F8F8FF] flex items-center justify-center px-6 sm:px-10 py-12 md:py-10 overflow-y-auto">
+      <div className="w-full max-w-[450px]">
+
+        <h2 className="text-[#0D1033] font-black tracking-tight text-[40px] sm:text-[46px] md:text-[52px] leading-none">
+          Welcome Back
+        </h2>
+        <p className="text-[#4B5563] text-[17px] md:text-[19px] mt-3 md:mt-4">
+          Sign in to continue to LitLens AI
+        </p>
+
+        {/* Email */}
+        <div className="mt-8 md:mt-10">
+          <label htmlFor="email" className="block text-[15px] font-semibold text-[#374151] mb-2.5">
+            Email Address
+          </label>
+          <div className="relative">
+            <MailIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280] pointer-events-none" />
+            <input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              className="w-full bg-[#F1F1F5] border border-[#E3E3EC] rounded-[12px] py-3.5 pl-12 pr-4 text-[16px] text-[#111827] placeholder:text-[#9CA3AF] outline-none focus:bg-white focus:border-[#5B3EDB] focus:ring-4 focus:ring-[#5B3EDB]/10 transition"
+            />
+          </div>
+        </div>
+
+        {/* Password */}
+        <div className="mt-6 md:mt-7">
+          <label htmlFor="password" className="block text-[15px] font-semibold text-[#374151] mb-2.5">
+            Password
+          </label>
+          <div className="relative">
+            <LockIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280] pointer-events-none" />
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              defaultValue="password"
+              className="w-full bg-[#F1F1F5] border border-[#E3E3EC] rounded-[12px] py-3.5 pl-12 pr-12 text-[16px] text-[#111827] outline-none focus:bg-white focus:border-[#5B3EDB] focus:ring-4 focus:ring-[#5B3EDB]/10 transition tracking-[3px]"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label="Toggle password visibility"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#374151] transition"
+            >
+              <EyeIcon className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Remember / Forgot */}
+        <div className="flex items-center justify-between mt-6 md:mt-7">
+          <label className="flex items-center gap-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="w-[18px] h-[18px] rounded-[5px] accent-[#5B3EDB] cursor-pointer"
+            />
+            <span className="text-[15px] text-[#374151]">Remember me</span>
+          </label>
+          <a href="#" className="text-[15px] font-semibold text-[#5B3EDB] hover:underline">
+            Forgot password?
+          </a>
+        </div>
+
+        {/* Button */}
+        <button
+          type="button"
+          className="w-full mt-7 md:mt-8 bg-[#5B3EDB] hover:bg-[#4C2FBF] active:scale-[0.99] text-white font-bold text-[20px] md:text-[22px] py-4 rounded-[14px] shadow-[0_10px_26px_rgba(91,62,219,0.38)] transition"
+        >
+          Log In
+        </button>
+
+        {/* Sign up */}
+        <div className="text-center mt-8 md:mt-9">
+          <p className="text-[16px] md:text-[17px] text-[#374151]">Don’t have an account?</p>
+          <a href="#" className="inline-block mt-3 text-[20px] md:text-[22px] font-extrabold text-[#5B3EDB] underline underline-offset-[6px] decoration-2 hover:text-[#4C2FBF]">
+            Sign Up
+          </a>
+        </div>
+
+        {/* Footer */}
+        <p className="text-center text-[13px] md:text-[14px] text-[#9CA3AF] mt-10 md:mt-14">
+          © 2024 LitLens AI • Student Project
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- App ---------------- */
+function App() {
+  return (
+    <div className="min-h-screen w-full bg-[#E9E9F2] flex items-center justify-center p-0 md:p-4">
+      <div className="w-full md:max-w-[1440px] md:h-[calc(100vh-32px)] min-h-screen md:min-h-0 bg-white md:rounded-[26px] overflow-hidden shadow-[0_30px_70px_-20px_rgba(30,20,90,0.35)] flex flex-col md:flex-row">
+        <LeftPanel />
+        <RightPanel />
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
