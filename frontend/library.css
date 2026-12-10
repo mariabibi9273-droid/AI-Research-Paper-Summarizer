@@ -103,29 +103,33 @@ button {
 }
 
 .nav {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 120px;
+  gap: 5px;
+  margin-top: 24px;
+  overflow-y: auto;
 }
 
 .nav-link {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 18px;
-  height: 56px;
-  padding: 0 16px;
+  gap: 14px;
+  height: 42px;
+  padding: 0 14px;
   border-radius: 8px;
   color: #ffffff;
+  font-size: 15px;
   text-decoration: none;
-  font-size: 18px;
   font-weight: 500;
   transition: background 0.15s ease;
 }
 
 .nav-link svg {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
 }
 
@@ -151,22 +155,22 @@ button {
 .user-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin: auto -14px 0;
-  padding: 26px 32px 28px 22px;
+  padding: 18px 28px 20px 22px;
   background: #1c2350;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .user-avatar svg {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: block;
 }
 
 .user-name {
   flex: 1;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 500;
   color: #ffffff;
 }
