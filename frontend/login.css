@@ -1,0 +1,610 @@
+:root {
+  --page-bg: #e8eaf3;
+  --panel-light: #f6f7fb;
+  --ink: #12163a;
+  --muted: #4b4f63;
+  --primary: #5443b9;
+  --primary-hover: #4836a8;
+  --accent-light: #c7b8ff;
+  --input-bg: #eef0f5;
+  --input-border: #d6d9e3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--page-bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+body { font-family: 'Roboto', 'Segoe UI', Arial, sans-serif; }
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: var(--page-bg);
+}
+
+.card {
+  width: 100%;
+  max-width: 1568px;
+  min-height: 1030px;
+  display: grid;
+  grid-template-columns: 51% 49%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--panel-light);
+  box-shadow: 0 10px 40px rgba(40, 40, 110, 0.18), 0 2px 6px rgba(40, 40, 110, 0.08);
+}
+
+/* ---------- Left brand panel ---------- */
+.brand {
+  position: relative;
+  overflow: hidden;
+  padding: 54px 48px;
+  color: #ffffff;
+  background: linear-gradient(160deg, #3c2b8e 0%, #302c8a 35%, #2b2f8f 60%, #3b3aa6 100%);
+}
+
+.blobTop {
+  position: absolute;
+  top: 66px;
+  right: -40px;
+  width: 220px;
+  height: 140px;
+  border-radius: 60% 40% 55% 45% / 60% 55% 45% 40%;
+  background: linear-gradient(135deg, #6a4fc8, #4a39b0);
+  opacity: 0.85;
+}
+
+.waves {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 46%;
+}
+
+.orbLeft {
+  position: absolute;
+  left: -40px;
+  bottom: 130px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 40%, #7a5fdc, #4f3db8);
+  opacity: 0.85;
+}
+
+.orbSmall {
+  position: absolute;
+  left: 438px;
+  bottom: 228px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #6e5ad0, #4c3cae);
+}
+
+.logoRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.logoImg {
+  width: 96px;
+  height: 100px;
+  border-radius: 22px;
+  object-fit: cover;
+}
+
+.logoTitle {
+  font-size: 50px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+
+.logoTag {
+  margin-top: 6px;
+  font-size: 28px;
+  color: var(--accent-light);
+}
+
+.docIcon {
+  position: absolute;
+  top: 166px;
+  left: 642px;
+  width: 58px;
+  height: 66px;
+  color: rgba(200, 200, 245, 0.7);
+}
+
+.sparkLeft {
+  position: absolute;
+  top: 336px;
+  left: 66px;
+  width: 64px;
+  height: 64px;
+  color: rgba(180, 160, 240, 0.7);
+}
+
+.networkIcon {
+  position: absolute;
+  top: 352px;
+  left: 604px;
+  width: 66px;
+  height: 66px;
+  color: rgba(170, 160, 240, 0.85);
+}
+
+.sparkBottom {
+  position: absolute;
+  bottom: 150px;
+  right: 60px;
+  width: 110px;
+  height: 110px;
+  color: rgba(170, 150, 240, 0.7);
+}
+
+.brandCenter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 96px;
+}
+
+.brainBlob {
+  position: relative;
+  width: 186px;
+  height: 172px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 48% 52% 42% 58% / 55% 50% 50% 45%;
+  background: linear-gradient(150deg, #6c55cf 0%, #4b3db4 100%);
+  box-shadow: 0 16px 40px rgba(20, 10, 80, 0.35);
+}
+
+.brainIcon {
+  width: 110px;
+  height: 110px;
+  color: #efeaff;
+}
+
+.brainSpark {
+  position: absolute;
+  top: 4px;
+  right: -8px;
+  width: 54px;
+  height: 54px;
+  color: #ffffff;
+}
+
+.brandHeading {
+  margin-top: 30px;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.5px;
+  text-wrap: balance;
+}
+
+.brandText {
+  max-width: 520px;
+  margin-top: 26px;
+  font-size: 27px;
+  line-height: 1.5;
+  color: #e6e1ff;
+}
+
+/* ---------- Right form panel ---------- */
+.formSide {
+  display: flex;
+  justify-content: center;
+  padding: 116px 90px 56px;
+  background: var(--panel-light);
+}
+
+.formWrap {
+  width: 100%;
+  max-width: 604px;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 70px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin-top: 10px;
+  font-size: 33px;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 46px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.label {
+  font-size: 25px;
+  font-weight: 500;
+  color: #1d2035;
+}
+
+.inputBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 70px;
+  padding: 0 20px;
+  gap: 18px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--input-bg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.inputBox:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(84, 67, 185, 0.18);
+}
+
+.inputIcon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: #3a3d4d;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.input::placeholder {
+  color: #3d4152;
+}
+
+.eyeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #3a3d4d;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.eyeBtn svg {
+  width: 34px;
+  height: 34px;
+}
+
+.eyeBtn:focus-visible {
+  outline: 2px solid var(--primary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 24px;
+  color: #3a3d4d;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 33px;
+  height: 33px;
+  border: 1.5px solid #b9bdc9;
+  border-radius: 6px;
+  background: #ffffff;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+
+.checkbox:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.checkbox:checked::after {
+  content: '';
+  width: 9px;
+  height: 16px;
+  border: solid #ffffff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg) translate(-1px, -2px);
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.forgot {
+  font-size: 24px;
+  font-weight: 500;
+  color: #4a3aa8;
+  text-decoration: none;
+}
+
+.forgot:hover {
+  text-decoration: underline;
+}
+
+.submit {
+  height: 96px;
+  margin-top: 34px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #5847bd 0%, #5040b4 100%);
+  color: #ffffff;
+  font-size: 40px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(84, 67, 185, 0.28);
+  transition: background 0.15s, transform 0.1s;
+}
+
+.submit:hover {
+  background: var(--primary-hover);
+}
+
+.submit:active {
+  transform: translateY(1px);
+}
+
+.submit:focus-visible {
+  outline: 3px solid #a99cf0;
+  outline-offset: 3px;
+}
+
+.noAccount {
+  margin-top: 36px;
+  text-align: center;
+  font-size: 29px;
+  color: #2d3043;
+}
+
+.signup {
+  align-self: center;
+  margin-top: 14px;
+  font-size: 39px;
+  font-weight: 700;
+  color: #4a3aa8;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 3px;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 60px;
+  text-align: center;
+  font-size: 22px;
+  color: #3d4152;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1500px) {
+  .card {
+    min-height: 0;
+    zoom: 0.75;
+  }
+}
+
+@media (max-width: 1100px) {
+  .card {
+    zoom: 0.6;
+  }
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: 0;
+  }
+
+  .card {
+    zoom: 1;
+    grid-template-columns: 1fr;
+    border-radius: 0;
+  }
+
+  .brand {
+    padding: 32px 24px 48px;
+  }
+
+  .logoImg {
+    width: 56px;
+    height: 58px;
+    border-radius: 14px;
+  }
+
+  .logoTitle {
+    font-size: 30px;
+  }
+
+  .logoTag {
+    font-size: 18px;
+  }
+
+  .docIcon,
+  .networkIcon,
+  .sparkLeft,
+  .blobTop,
+  .orbSmall {
+    display: none;
+  }
+
+  .sparkBottom {
+    width: 60px;
+    height: 60px;
+    bottom: 20px;
+    right: 20px;
+  }
+
+  .brandCenter {
+    margin-top: 32px;
+  }
+
+  .brainBlob {
+    width: 110px;
+    height: 100px;
+  }
+
+  .brainIcon {
+    width: 64px;
+    height: 64px;
+  }
+
+  .brainSpark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brandHeading {
+    font-size: 36px;
+    margin-top: 20px;
+  }
+
+  .brandText {
+    font-size: 17px;
+    margin-top: 14px;
+  }
+
+  .formSide {
+    padding: 40px 24px;
+  }
+
+  .title {
+    font-size: 38px;
+  }
+
+  .subtitle {
+    font-size: 18px;
+  }
+
+  .form {
+    margin-top: 28px;
+  }
+
+  .field {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .label {
+    font-size: 16px;
+  }
+
+  .inputBox {
+    height: 52px;
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .inputIcon,
+  .eyeBtn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .input {
+    font-size: 16px;
+  }
+
+  .remember,
+  .forgot {
+    font-size: 15px;
+  }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+  }
+
+  .submit {
+    height: 60px;
+    font-size: 24px;
+  }
+
+  .noAccount {
+    font-size: 17px;
+    margin-top: 24px;
+  }
+
+  .signup {
+    font-size: 24px;
+  }
+
+  .footer {
+    font-size: 14px;
+    padding-top: 40px;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
