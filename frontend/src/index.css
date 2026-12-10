@@ -172,6 +172,17 @@ body {
   color: #ffffff;
 }
 
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.profile-actions .edit-btn {
+  margin-top: 0;
+}
+
 /* ---------- Main ---------- */
 .main {
   flex: 1;

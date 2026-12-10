@@ -5,6 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LitLens AI - Research Smarter</title>
+    <script>
+      // Show the login screen first; after logging in this flag is set.
+      if (!localStorage.getItem('litlens-auth')) {
+        window.location.replace('login.html')
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
