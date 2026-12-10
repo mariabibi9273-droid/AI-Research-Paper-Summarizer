@@ -13,96 +13,81 @@ const LogoMark = () => (
   </svg>
 )
 
-const NavIcon = ({ children }) => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">{children}</svg>
+const NavIcon = ({ active, children }) => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke={active ? '#ffffff' : '#94a3b8'}
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {children}
+  </svg>
 )
 
-const HomeIcon = () => (
-  <NavIcon>
-    <path d="M10 2l6 6v4h-4v6h-2v-6H4v-4l6-6z" stroke="#64748b" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </NavIcon>
-)
-const HomeIconActive = () => (
-  <NavIcon>
-    <path d="M10 2l6 6v4h-4v6h-2v-6H4v-4l6-6z" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </NavIcon>
-)
-
-const LibraryIcon = () => (
-  <NavIcon>
-    <rect x="3" y="6" width="14" height="12" stroke="#64748b" strokeWidth="1.4" rx="1" />
-    <path d="M3 6h14" stroke="#64748b" strokeWidth="1.4" />
-  </NavIcon>
-)
-const LibraryIconActive = () => (
-  <NavIcon>
-    <rect x="3" y="6" width="14" height="12" stroke="#fff" strokeWidth="1.4" rx="1" />
-    <path d="M3 6h14" stroke="#fff" strokeWidth="1.4" />
+const HomeIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <path d="M3 8.5 10 3l7 5.5V17a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1z" />
   </NavIcon>
 )
 
-const UploadIcon = () => (
-  <NavIcon>
-    <path d="M10 4v12M10 4l3 3m-3 3-3 3" stroke="#64748b" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </NavIcon>
-)
-const UploadIconActive = () => (
-  <NavIcon>
-    <path d="M10 4v12M10 4l3 3m-3 3-3 3" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+const LibraryIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <path d="M10 5.5C8.8 4.6 7.4 4.2 5.5 4.2H4v11h2c1.7 0 3 .4 4 1.3 1-.9 2.3-1.3 4-1.3h2v-11h-1.5c-1.9 0-3.3.4-4.5 1.3z" />
+    <path d="M10 5.5v11" />
   </NavIcon>
 )
 
-const SparklesIcon = () => (
-  <NavIcon className="sparkles-icon">
-    <path d="M12 2l1 4h4l-3 2 1 4-3-2-3 2 1-4-3-2h4z" stroke="#6d28d9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </NavIcon>
-)
-const SparklesIconActive = () => (
-  <NavIcon>
-    <path d="M12 2l1 4h4l-3 2 1 4-3-2-3 2 1-4-3-2h4z" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+const UploadIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <path d="M8.2 11.8 11.8 8.2" />
+    <path d="M9 6.5 10.3 5.2a3.2 3.2 0 0 1 4.5 4.5L13.5 11" />
+    <path d="M11 13.5l-1.3 1.3a3.2 3.2 0 0 1-4.5-4.5L6.5 9" />
   </NavIcon>
 )
 
-const CompareIcon = () => (
-  <NavIcon>
-    <path d="M4 10l6 6 6-6" stroke="#64748b" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+const SparklesIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <path d="M9 2.5 10.4 7l4.5 1.4-4.5 1.4L9 14.3 7.6 9.8 3.1 8.4l4.5-1.4z" />
+    <path d="m15.5 13.5.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6z" />
   </NavIcon>
 )
 
-const ResearchIcon = () => (
-  <NavIcon>
-    <circle cx="10" cy="10" r="6" stroke="#64748b" strokeWidth="1.4" />
-    <path d="M10 4v12M4 10h12" stroke="#64748b" strokeWidth="1.4" strokeLinecap="round" />
+const CompareIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <path d="M3 7h13" />
+    <path d="m13 4 3 3-3 3" />
+    <path d="M17 13H4" />
+    <path d="m7 10-3 3 3 3" />
   </NavIcon>
 )
 
-const RelatedIcon = () => (
-  <NavIcon>
-    <rect x="3" y="3" width="14" height="14" stroke="#64748b" strokeWidth="1.4" rx="1" />
-    <path d="M3 10h14M10 3v14" stroke="#64748b" strokeWidth="1.4" />
-  </NavIcon>
-)
-const RelatedIconActive = () => (
-  <NavIcon>
-    <rect x="3" y="3" width="14" height="14" stroke="#fff" strokeWidth="1.4" rx="1" />
-    <path d="M3 10h14M10 3v14" stroke="#fff" strokeWidth="1.4" />
+const ResearchIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <circle cx="10" cy="10" r="7" />
+    <circle cx="10" cy="10" r="2.6" />
+    <path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2" />
   </NavIcon>
 )
 
-const CitationIcon = () => (
-  <NavIcon>
-    <circle cx="5" cy="5" r="2" stroke="#64748b" strokeWidth="1.4" fill="#64748b" />
-    <circle cx="10" cy="8" r="2" stroke="#64748b" strokeWidth="1.4" fill="#64748b" />
-    <circle cx="15" cy="5" r="2" stroke="#64748b" strokeWidth="1.4" fill="#64748b" />
-    <path d="M5 5c1.1 1.1 5 5 10 0" stroke="#64748b" strokeWidth="1.4" strokeLinecap="round" />
+const RelatedIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <path d="M6 2.5h5.5L15 6v11.5H6z" />
+    <path d="M11.5 2.5V6H15" />
+    <path d="M8.5 10h4M8.5 13h4" />
   </NavIcon>
 )
-const CitationIconActive = () => (
-  <NavIcon>
-    <circle cx="5" cy="5" r="2" stroke="#fff" strokeWidth="1.4" fill="#fff" />
-    <circle cx="10" cy="8" r="2" stroke="#fff" strokeWidth="1.4" fill="#fff" />
-    <circle cx="15" cy="5" r="2" stroke="#fff" strokeWidth="1.4" fill="#fff" />
-    <path d="M5 5c1.1 1.1 5 5 10 0" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+
+const CitationIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <circle cx="10" cy="10" r="2" />
+    <circle cx="4.5" cy="4.5" r="1.6" />
+    <circle cx="15.5" cy="4.5" r="1.6" />
+    <circle cx="10" cy="16.5" r="1.6" />
+    <path d="M5.6 5.6 8.6 8.6M14.4 5.6 11.4 8.6M10 12v2.9" />
   </NavIcon>
 )
 
@@ -159,26 +144,49 @@ const BookmarkIcon = () => (
   </svg>
 )
 
-// ---------- Nav item ----------
+const FileIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+    <path d="M5 2.5h6l4 4v11H5z" stroke="#6d28d9" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M11 2.5v4h4" stroke="#6d28d9" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M7.5 10.5h5M7.5 13.5h5" stroke="#6d28d9" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+)
+
+const TargetLargeIcon = () => (
+  <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+    <circle cx="22" cy="22" r="14" stroke="#ffffff" strokeWidth="2.4" />
+    <circle cx="22" cy="22" r="7" stroke="#ffffff" strokeWidth="2.4" />
+    <circle cx="22" cy="22" r="2.2" fill="#ffffff" />
+    <path d="M22 3v6M22 35v6M3 22h6M35 22h6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>
+)
+
+const ArrowRightIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+    <path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+// ---------- Nav items ----------
 const NAV_ITEMS = [
-  { key: 'dashboard', label: 'Dashboard', Icon: HomeIcon, ActiveIcon: HomeIconActive },
-  { key: 'library', label: 'My Library', Icon: LibraryIcon, ActiveIcon: LibraryIconActive },
-  { key: 'upload', label: 'Upload Paper', Icon: UploadIcon, ActiveIcon: UploadIconActive },
-  { key: 'summary', label: 'AI Summary', Icon: SparklesIcon, ActiveIcon: SparklesIconActive },
+  { key: 'dashboard', label: 'Dashboard', Icon: HomeIcon },
+  { key: 'library', label: 'My Library', Icon: LibraryIcon },
+  { key: 'upload', label: 'Upload Paper', Icon: UploadIcon },
+  { key: 'summary', label: 'AI Summary', Icon: SparklesIcon },
   { key: 'compare', label: 'Compare', Icon: CompareIcon },
   { key: 'gap', label: 'Research Gap', Icon: ResearchIcon },
-  { key: 'related', label: 'Related Papers', Icon: RelatedIcon, ActiveIcon: RelatedIconActive },
-  { key: 'citation', label: 'Citation Network', Icon: CitationIcon, ActiveIcon: CitationIconActive },
+  { key: 'related', label: 'Related Papers', Icon: RelatedIcon },
+  { key: 'citation', label: 'Citation Network', Icon: CitationIcon },
 ]
 
 const NavItem = ({ item, active, onSelect }) => {
-  const Comp = active ? item.ActiveIcon || item.Icon : item.Icon
+  const Icon = item.Icon
   return (
     <button
       className={`nav-item ${active ? 'active' : 'inactive'}`}
       onClick={() => onSelect(item.key)}
     >
-      <Comp />
+      <Icon active={active} />
       <span>{item.label}</span>
     </button>
   )
@@ -188,7 +196,7 @@ const NavItem = ({ item, active, onSelect }) => {
 const Card = ({ title, Icon, iconBg, children }) => (
   <section className="card">
     <div className="card-header">
-      <span className="card-icon" style={{ backgroundColor: iconBg }}>{Icon}</span>
+      <span className="card-icon" style={{ backgroundColor: iconBg }}><Icon /></span>
       <h3 className="card-title">{title}</h3>
     </div>
     <ul>
@@ -293,7 +301,7 @@ const SummaryScreen = () => (
 
     <div className="ai-summary">
       <div className="ai-header">
-        <SparklesIconActive />
+        <SparklesIcon active />
         <h3 className="ai-title">AI Summary</h3>
         <span className="ai-badge">Generated • Just now</span>
       </div>
@@ -436,6 +444,156 @@ const RelatedPapersScreen = () => {
   )
 }
 
+// ---------- Screen: Compare Papers ----------
+const COMPARE_PAPERS = [
+  {
+    title: 'Deep Learning for Healthcare (2024)',
+    meta: 'J. Biomedical AI • 2024',
+    methodology: 'Transformer-based CNN model',
+    results: [
+      { text: '92% accuracy', badge: 'High accuracy', tone: 'high' },
+      { text: '40% faster inference' },
+    ],
+    limitations: 'Limited to structured data • High compute cost',
+  },
+  {
+    title: 'Machine Learning in Medicine (2023)',
+    meta: 'MedAI Journal • 2023',
+    methodology: 'Random Forest + SVM ensemble',
+    results: [
+      { text: '85% accuracy', badge: 'Interpretable', tone: 'interpretable' },
+      { text: '60% interpretability' },
+    ],
+    limitations: 'Smaller dataset • Lower scalability',
+  },
+  {
+    title: 'AI Applications in Diagnostics (2024)',
+    meta: 'HealthTech Review • 2024',
+    methodology: 'Hybrid neural network approach',
+    results: [
+      { text: '89% accuracy', badge: 'Real-time', tone: 'realtime' },
+      { text: 'Real-time prediction' },
+    ],
+    limitations: 'Restricted to imaging data • Needs validation',
+  },
+]
+
+const ComparePapersScreen = () => {
+  const [showDirections, setShowDirections] = useState(false)
+
+  return (
+    <section className="compare-screen">
+      {/* Page hero */}
+      <div className="compare-hero">
+        <h1 className="compare-hero-title">Compare Papers</h1>
+        <p className="compare-hero-subtitle">
+          Compare key insights across 3 research papers to identify similarities and gaps
+        </p>
+      </div>
+
+      {/* Comparison table */}
+      <div className="compare-panel">
+        <div className="compare-panel-header">
+          <h2 className="compare-panel-title">Paper Comparison</h2>
+          <span className="compare-count-badge">3 Papers</span>
+        </div>
+
+        <div className="compare-table-wrap">
+          <div className="compare-table">
+            <div className="compare-table-head">
+              <div>Paper</div>
+              <div>Methodology</div>
+              <div>Results</div>
+              <div>Limitations</div>
+            </div>
+
+            {COMPARE_PAPERS.map((paper) => (
+              <div className="compare-row" key={paper.title}>
+                <div className="compare-cell compare-paper-cell">
+                  <span className="compare-file-icon"><FileIcon /></span>
+                  <div className="compare-paper-info">
+                    <h4>{paper.title}</h4>
+                    <p>{paper.meta}</p>
+                  </div>
+                </div>
+
+                <div className="compare-cell">
+                  <p>{paper.methodology}</p>
+                </div>
+
+                <div className="compare-cell">
+                  {paper.results.map((result, i) => (
+                    <p key={i}>
+                      {result.text}
+                      {result.badge && (
+                        <>
+                          <span className="compare-sep">•</span>
+                          <span className={`result-badge ${result.tone}`}>{result.badge}</span>
+                        </>
+                      )}
+                    </p>
+                  ))}
+                </div>
+
+                <div className="compare-cell">
+                  <p>{paper.limitations}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Research gap analysis */}
+      <div className="gap-analysis">
+        <div className="gap-analysis-inner">
+          <div className="gap-main">
+            <div className="gap-heading">
+              <TargetLargeIcon />
+              <h2 className="gap-title">Research Gap Analysis</h2>
+            </div>
+            <p className="gap-subtitle">
+              Based on the comparison above, the following research gaps are identified:
+            </p>
+            <ul className="gap-list">
+              <li>
+                <strong>Limited validated datasets across the three studies</strong> — all rely on
+                proprietary or small-scale data
+              </li>
+              <li>
+                <strong>Need for real-time inference optimization</strong> — only one paper explores
+                real-time performance, and scalability is inconsistent
+              </li>
+              <li>
+                <strong>Explainability remains a challenge across models</strong> — current approaches
+                lack interpretability for clinical adoption
+              </li>
+            </ul>
+          </div>
+
+          <button
+            className="directions-btn"
+            onClick={() => setShowDirections((visible) => !visible)}
+          >
+            View Suggested Directions <ArrowRightIcon />
+          </button>
+        </div>
+
+        {showDirections && (
+          <div className="suggested-directions">
+            <h3>Suggested Research Directions</h3>
+            <ol>
+              <li>Build a shared, clinically validated benchmark dataset across institutions.</li>
+              <li>Optimize hybrid architectures for low-latency, real-time inference at scale.</li>
+              <li>Add explainability layers (attention maps, SHAP) to support clinical adoption.</li>
+            </ol>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
   const [activeNav, setActiveNav] = useState('summary')
 
@@ -501,14 +659,13 @@ export default function App() {
 
         {/* Scrollable content */}
         <div className="content">
-          {/* Conditional rendering based on activeNav */}
           {activeNav === 'summary' && <SummaryScreen />}
+          {activeNav === 'compare' && <ComparePapersScreen />}
           {activeNav === 'related' && <RelatedPapersScreen />}
           {activeNav === 'citation' && <RelatedPapersScreen />}
           {activeNav === 'dashboard' && <div className="empty-state">Dashboard coming soon</div>}
           {activeNav === 'library' && <div className="empty-state">My Library coming soon</div>}
           {activeNav === 'upload' && <div className="empty-state">Upload Paper coming soon</div>}
-          {activeNav === 'compare' && <div className="empty-state">Compare coming soon</div>}
           {activeNav === 'gap' && <div className="empty-state">Research Gap coming soon</div>}
         </div>
       </main>
