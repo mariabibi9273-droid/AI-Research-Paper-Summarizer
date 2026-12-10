@@ -1,25 +1,15 @@
 import { useEffect, useState } from 'react'
+import logo from '../images/litlens-logo.png'
 import './index.css'
 
 // ---------- Inline SVG icons ----------
-const LogoMark = () => (
-  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-    <rect width="36" height="36" rx="10" fill="#2563eb" />
-    <path
-      d="M10 12c0-1.1 0.9-2 2-2h4c1.1 0 2 0.9 2 2v4c0 1.1-0.9 2-2 2h-4c-1.1 0-2-0.9-2-2z"
-      fill="#10b981"
-    />
-    <path d="M18 24c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" fill="#fff" opacity="0.9" />
-  </svg>
-)
-
 const NavIcon = ({ active, children }) => (
   <svg
     width="20"
     height="20"
     viewBox="0 0 20 20"
     fill="none"
-    stroke={active ? '#ffffff' : '#94a3b8'}
+    stroke="#ffffff"
     strokeWidth="1.6"
     strokeLinecap="round"
     strokeLinejoin="round"
@@ -93,26 +83,33 @@ const CitationIcon = ({ active }) => (
 
 const ExternalLinkIcon = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path d="M5 3h6v6M5 9l4-4" stroke="#6d28d9" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M5 3h6v6M5 9l4-4" stroke="#5a4fcf" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
 const ChevronLeftIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path d="m9 7-3 3 3 3" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const EditIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path d="M12 6l-2 2-5 1 1-5 2-2zM7 10l3-3" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="m9 7-3 3 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
 const LogoutIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path d="M6 2.5H4A1.5 1.5 0 0 0 2.5 4v8A1.5 1.5 0 0 0 4 13.5h2" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" />
-    <path d="M10 5l3 3-3 3M13 8H6" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M6 2.5H4A1.5 1.5 0 0 0 2.5 4v8A1.5 1.5 0 0 0 4 13.5h2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M10 5l3 3-3 3M13 8H6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const SearchIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <circle cx="11" cy="11" r="7" stroke="#1e2250" strokeWidth="2.2" />
+    <path d="M20 20l-4-4" stroke="#1e2250" strokeWidth="2.2" strokeLinecap="round" />
+  </svg>
+)
+
+const BellIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
@@ -126,22 +123,22 @@ const WarningIcon = () => (
 
 const BrainIcon = () => (
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-    <path d="M13 4c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM8 10c-1.5 0-2-1-2-2s0.5-2 2-2M18 10c1.5 0 2-1 2-2s-0.5-2-2-2M8 16c-1.5 0-2 1-2 2s0.5 2 2 2M18 16c1.5 0 2 1 2 2s-0.5 2-2 2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M13 4c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM8 10c-1.5 0-2-1-2-2s0.5-2 2-2M18 10c1.5 0 2-1 2-2s-0.5-2-2-2M8 16c-1.5 0-2 1-2 2s0.5 2 2 2M18 16c1.5 0 2 1 2 2s-0.5 2-2 2" stroke="#5a4fcf" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
 const TargetIcon = () => (
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-    <circle cx="13" cy="13" r="10" stroke="#6d28d9" strokeWidth="1.6" />
-    <circle cx="13" cy="13" r="5" stroke="#6d28d9" strokeWidth="1.6" />
-    <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="13" cy="13" r="10" stroke="#5a4fcf" strokeWidth="1.6" />
+    <circle cx="13" cy="13" r="5" stroke="#5a4fcf" strokeWidth="1.6" />
+    <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#5a4fcf" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 )
 
 const ResultsIcon = () => (
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-    <path d="M6 20h2v-6h2v-4h2v-2h2v-8h2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8 20l2-2M10 14l2-2M12 10l2-2M14 8l2-2" stroke="#6d28d9" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M6 20h2v-6h2v-4h2v-2h2v-8h2" stroke="#5a4fcf" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M8 20l2-2M10 14l2-2M12 10l2-2M14 8l2-2" stroke="#5a4fcf" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
@@ -153,9 +150,9 @@ const BookmarkIcon = () => (
 
 const FileIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-    <path d="M5 2.5h6l4 4v11H5z" stroke="#6d28d9" strokeWidth="1.5" strokeLinejoin="round" />
-    <path d="M11 2.5v4h4" stroke="#6d28d9" strokeWidth="1.5" strokeLinejoin="round" />
-    <path d="M7.5 10.5h5M7.5 13.5h5" stroke="#6d28d9" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M5 2.5h6l4 4v11H5z" stroke="#5a4fcf" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M11 2.5v4h4" stroke="#5a4fcf" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M7.5 10.5h5M7.5 13.5h5" stroke="#5a4fcf" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 )
 
@@ -237,7 +234,7 @@ const CitationNode = ({ label, cx, cy, r, isCentral }) => (
       y1={cy}
       x2={250}
       y2={250}
-      stroke="#6d28d9"
+      stroke="#5a4fcf"
       strokeWidth="1.5"
       opacity="0.5"
     />
@@ -245,8 +242,8 @@ const CitationNode = ({ label, cx, cy, r, isCentral }) => (
       cx={cx}
       cy={cy}
       r={r}
-      fill={isCentral ? '#6d28d9' : '#ffffff'}
-      stroke={isCentral ? '#8b5cf6' : '#cbd5e1'}
+      fill={isCentral ? '#5a4fcf' : '#ffffff'}
+      stroke={isCentral ? '#7a6ee6' : '#cbd5e1'}
       strokeWidth={isCentral ? 3 : 2}
     />
     <text
@@ -391,9 +388,9 @@ const RelatedPapersScreen = () => {
             <div className="panel-header">
               <div className="panel-icon">
                 <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-                  <circle cx="13" cy="13" r="10" stroke="#6d28d9" strokeWidth="1.6" />
-                  <circle cx="13" cy="13" r="5" stroke="#6d28d9" strokeWidth="1.6" />
-                  <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#6d28d9" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="13" cy="13" r="10" stroke="#5a4fcf" strokeWidth="1.6" />
+                  <circle cx="13" cy="13" r="5" stroke="#5a4fcf" strokeWidth="1.6" />
+                  <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#5a4fcf" strokeWidth="1.6" strokeLinecap="round" />
                 </svg>
               </div>
               <div>
@@ -485,9 +482,7 @@ const COMPARE_PAPERS = [
   },
 ]
 
-const ComparePapersScreen = () => {
-  const [showDirections, setShowDirections] = useState(false)
-
+const ComparePapersScreen = ({ onViewGap }) => {
   return (
     <section className="compare-screen">
       {/* Page hero */}
@@ -578,28 +573,85 @@ const ComparePapersScreen = () => {
             </ul>
           </div>
 
-          <button
-            className="directions-btn"
-            onClick={() => setShowDirections((visible) => !visible)}
-          >
+          <button className="directions-btn" onClick={onViewGap}>
             View Suggested Directions <ArrowRightIcon />
           </button>
         </div>
-
-        {showDirections && (
-          <div className="suggested-directions">
-            <h3>Suggested Research Directions</h3>
-            <ol>
-              <li>Build a shared, clinically validated benchmark dataset across institutions.</li>
-              <li>Optimize hybrid architectures for low-latency, real-time inference at scale.</li>
-              <li>Add explainability layers (attention maps, SHAP) to support clinical adoption.</li>
-            </ol>
-          </div>
-        )}
       </div>
     </section>
   )
 }
+
+// ---------- Screen: Research Gap ----------
+const RESEARCH_GAPS = [
+  {
+    title: 'Limited validated datasets',
+    description:
+      'All three studies rely on proprietary or small-scale data, which limits how well the results generalise to real clinical settings.',
+    tag: 'Data & Validation',
+  },
+  {
+    title: 'Real-time inference is not optimized',
+    description:
+      'Only one paper explores real-time performance. Scalability and latency are inconsistent across the compared approaches.',
+    tag: 'Performance',
+  },
+  {
+    title: 'Explainability is still missing',
+    description:
+      'Current models lack interpretability, which makes clinical adoption and regulatory approval difficult.',
+    tag: 'Trust & Adoption',
+  },
+]
+
+const RESEARCH_DIRECTIONS = [
+  'Build a shared, clinically validated benchmark dataset across institutions.',
+  'Optimize hybrid architectures for low-latency, real-time inference at scale.',
+  'Add explainability layers (attention maps, SHAP) to support clinical adoption.',
+]
+
+const ResearchGapScreen = ({ onBack }) => (
+  <section className="screen-panel gap-screen">
+    <div className="page-header">
+      <div className="page-breadcrumb">
+        <button className="breadcrumb-btn" onClick={onBack}>
+          <ChevronLeftIcon />
+          <span>Compare Papers</span>
+        </button>
+      </div>
+      <h2 className="page-title">Research Gap Analysis</h2>
+      <p className="page-subtitle">
+        Gaps identified across the three compared papers, with suggested directions for future work.
+      </p>
+    </div>
+
+    <div className="gap-cards">
+      {RESEARCH_GAPS.map((gap, index) => (
+        <article className="gap-card" key={gap.title}>
+          <span className="gap-number">0{index + 1}</span>
+          <h3>{gap.title}</h3>
+          <p>{gap.description}</p>
+          <span className="gap-tag">{gap.tag}</span>
+        </article>
+      ))}
+    </div>
+
+    <div className="gap-directions-panel">
+      <div className="gap-directions-head">
+        <TargetLargeIcon />
+        <div>
+          <h2>Suggested Research Directions</h2>
+          <p>Practical next steps that address the gaps above.</p>
+        </div>
+      </div>
+      <ol className="gap-directions-list">
+        {RESEARCH_DIRECTIONS.map((direction) => (
+          <li key={direction}>{direction}</li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)
 
 const APP_NAV_KEYS = NAV_ITEMS.map((item) => item.key)
 
@@ -639,7 +691,7 @@ export default function App() {
       {/* ---------- Sidebar ---------- */}
       <aside className="sidebar">
         <div className="brand">
-          <LogoMark />
+          <img src={logo} alt="" className="brand-logo" width="54" height="54" />
           <div className="brand-info">
             <h1>LitLens AI</h1>
             <p>Research Smarter</p>
@@ -659,22 +711,12 @@ export default function App() {
 
         <div className="profile-section">
           <div className="profile-row">
-            <div className="profile-avatar">
-              R
-              <div className="profile-online" />
-            </div>
+            <div className="profile-avatar">R</div>
             <div className="profile-info">
               <p>Romaija</p>
             </div>
-          </div>
-          <div className="profile-actions">
-            <button className="edit-btn">
-              <EditIcon />
-              <span>Edit profile</span>
-            </button>
-            <button className="edit-btn" onClick={handleLogout}>
+            <button className="logout-btn" onClick={handleLogout} aria-label="Log out">
               <LogoutIcon />
-              <span>Log out</span>
             </button>
           </div>
         </div>
@@ -685,7 +727,7 @@ export default function App() {
         {/* Header */}
         <header className="header">
           <div className="search-wrapper">
-            <span className="search-icon">🔍</span>
+            <span className="search-icon"><SearchIcon /></span>
             <input
               type="text"
               placeholder="Search papers, authors..."
@@ -694,7 +736,7 @@ export default function App() {
           </div>
           <div className="header-actions">
             <button className="notification-btn" aria-label="Notifications">
-              🔔
+              <BellIcon />
             </button>
             <div className="user-avatar">R</div>
           </div>
@@ -703,13 +745,13 @@ export default function App() {
         {/* Scrollable content */}
         <div className="content">
           {activeNav === 'summary' && <SummaryScreen />}
-          {activeNav === 'compare' && <ComparePapersScreen />}
+          {activeNav === 'compare' && <ComparePapersScreen onViewGap={() => handleNavSelect('gap')} />}
+          {activeNav === 'gap' && <ResearchGapScreen onBack={() => handleNavSelect('compare')} />}
           {activeNav === 'related' && <RelatedPapersScreen />}
           {activeNav === 'citation' && <RelatedPapersScreen />}
           {activeNav === 'dashboard' && <div className="empty-state">Dashboard coming soon</div>}
           {activeNav === 'library' && <div className="empty-state">My Library coming soon</div>}
           {activeNav === 'upload' && <div className="empty-state">Upload Paper coming soon</div>}
-          {activeNav === 'gap' && <div className="empty-state">Research Gap coming soon</div>}
         </div>
       </main>
     </div>

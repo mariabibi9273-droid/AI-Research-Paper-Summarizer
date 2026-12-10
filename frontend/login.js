@@ -12,9 +12,6 @@ toggleButton.addEventListener('click', () => {
   toggleButton.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
 });
 
-// Opening the login page means the user is signed out.
-localStorage.removeItem('litlens-auth');
-
 loginForm.addEventListener('submit', (event) => {
   event.preventDefault();
   localStorage.setItem('litlens-auth', '1');
