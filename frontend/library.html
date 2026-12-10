@@ -9,6 +9,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="library.css" />
+  <script>
+    // This page is only available after logging in.
+    if (!localStorage.getItem('litlens-auth')) {
+      window.location.replace('login.html')
+    }
+  </script>
 </head>
 <body>
   <div class="shell">
@@ -22,39 +28,35 @@
       </div>
 
       <nav class="nav" aria-label="Main">
-        <a href="#" class="nav-link">
+        <a href="index.html#dashboard" class="nav-link">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3L12 3z"/></svg>
           Dashboard
         </a>
-        <a href="#" class="nav-link">
+        <a href="library.html" class="nav-link active" aria-current="page">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7 11v2h10v-2H7zm0 4v2h10v-2H7z"/></svg>
           My Library
         </a>
-        <a href="library.html" class="nav-link active" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3L12 3z"/></svg>
-          My Library
-        </a>
-        <a href="#" class="nav-link">
+        <a href="index.html#upload" class="nav-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4l6 6M10 8l6 6M4 20l7-7"/><path d="M15 3l6 6-3 3-6-6z"/></svg>
           Upload Paper
         </a>
-        <a href="#" class="nav-link">
+        <a href="index.html#summary" class="nav-link">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8zM18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9zM5 15l.7 1.8 1.8.7-1.8.7L5 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>
           AI Summary
         </a>
-        <a href="#" class="nav-link">
+        <a href="index.html#compare" class="nav-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
           Compare
         </a>
-        <a href="#" class="nav-link">
+        <a href="index.html#gap" class="nav-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
           Research Gap
         </a>
-        <a href="#" class="nav-link">
+        <a href="index.html#related" class="nav-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>
           Related Papers
         </a>
-        <a href="#" class="nav-link">
+        <a href="index.html#citation" class="nav-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="4" cy="4" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="20" r="2" fill="currentColor"/><path d="M5.5 5.5l4.7 4.7M18.5 5.5l-4.7 4.7M5.5 18.5l4.7-4.7M18.5 18.5l-4.7-4.7"/></svg>
           Citation Network
         </a>
@@ -114,6 +116,6 @@
     </main>
   </div>
 
-  <script src="library.js"></script>
+  <script type="module" src="library.js"></script>
 </body>
 </html>

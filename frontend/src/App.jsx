@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './index.css'
 
 // ---------- Inline SVG icons ----------
@@ -106,6 +106,13 @@ const ChevronLeftIcon = () => (
 const EditIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
     <path d="M12 6l-2 2-5 1 1-5 2-2zM7 10l3-3" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const LogoutIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M6 2.5H4A1.5 1.5 0 0 0 2.5 4v8A1.5 1.5 0 0 0 4 13.5h2" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M10 5l3 3-3 3M13 8H6" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
@@ -594,8 +601,38 @@ const ComparePapersScreen = () => {
   )
 }
 
+const APP_NAV_KEYS = NAV_ITEMS.map((item) => item.key)
+
+const getInitialNav = () => {
+  const fromHash = window.location.hash.replace('#', '')
+  return APP_NAV_KEYS.includes(fromHash) && fromHash !== 'library' ? fromHash : 'summary'
+}
+
 export default function App() {
-  const [activeNav, setActiveNav] = useState('summary')
+  const [activeNav, setActiveNav] = useState(getInitialNav)
+
+  useEffect(() => {
+    const syncWithHash = () => {
+      const key = window.location.hash.replace('#', '')
+      if (APP_NAV_KEYS.includes(key) && key !== 'library') setActiveNav(key)
+    }
+    window.addEventListener('hashchange', syncWithHash)
+    return () => window.removeEventListener('hashchange', syncWithHash)
+  }, [])
+
+  const handleNavSelect = (key) => {
+    if (key === 'library') {
+      window.location.href = 'library.html'
+      return
+    }
+    setActiveNav(key)
+    window.location.hash = key
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('litlens-auth')
+    window.location.href = 'login.html'
+  }
 
   return (
     <div className="app">
@@ -615,7 +652,7 @@ export default function App() {
               key={item.key}
               item={item}
               active={activeNav === item.key}
-              onSelect={setActiveNav}
+              onSelect={handleNavSelect}
             />
           ))}
         </nav>
@@ -630,10 +667,16 @@ export default function App() {
               <p>Romaija</p>
             </div>
           </div>
-          <button className="edit-btn">
-            <EditIcon />
-            <span>Edit profile</span>
-          </button>
+          <div className="profile-actions">
+            <button className="edit-btn">
+              <EditIcon />
+              <span>Edit profile</span>
+            </button>
+            <button className="edit-btn" onClick={handleLogout}>
+              <LogoutIcon />
+              <span>Log out</span>
+            </button>
+          </div>
         </div>
       </aside>
 
