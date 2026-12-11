@@ -81,13 +81,6 @@ const CitationIcon = ({ active }) => (
   </NavIcon>
 )
 
-const ProfileIcon = ({ active }) => (
-  <NavIcon active={active}>
-    <circle cx="10" cy="6.5" r="3.2" />
-    <path d="M4 17c.6-3.2 2.8-5 6-5s5.4 1.8 6 5" />
-  </NavIcon>
-)
-
 const SettingsIcon = ({ active }) => (
   <NavIcon active={active}>
     <circle cx="10" cy="10" r="3" />
@@ -240,7 +233,6 @@ const NAV_ITEMS = [
   { key: 'gap', label: 'Research Gap', Icon: ResearchIcon },
   { key: 'related', label: 'Related Papers', Icon: RelatedIcon },
   { key: 'citation', label: 'Citation Network', Icon: CitationIcon },
-  { key: 'profile', label: 'My Profile', Icon: ProfileIcon },
   { key: 'settings', label: 'Settings', Icon: SettingsIcon },
   { key: 'help', label: 'Help & Support', Icon: HelpIcon },
 ]
@@ -960,12 +952,6 @@ const DashboardScreen = ({ onNavigate, userName }) => {
 }
 
 // ---------- Screen: My Profile / Settings / Help ----------
-const PROFILE_TABS = [
-  { key: 'profile', label: 'My Profile' },
-  { key: 'settings', label: 'Settings' },
-  { key: 'help', label: 'Help & Support' },
-]
-
 const getInitials = (name) => (
   name
     .trim()
@@ -983,20 +969,13 @@ const Toggle = ({ checked, onChange, label }) => (
   </label>
 )
 
-const ProfileScreen = ({ tab, onTabChange, profile, onProfileChange }) => {
+const ProfileScreen = ({ profile, onProfileChange }) => {
   const [editing, setEditing] = useState(false)
   const [draftName, setDraftName] = useState(profile.name)
   const [draftEmail, setDraftEmail] = useState(profile.email)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [passwordMessage, setPasswordMessage] = useState(null)
-  const [preferences, setPreferences] = useState({
-    email: true,
-    weekly: true,
-    citations: false,
-    autoSave: true,
-  })
-  const [preferencesSaved, setPreferencesSaved] = useState(false)
 
   const initials = getInitials(profile.name)
 
@@ -1030,34 +1009,14 @@ const ProfileScreen = ({ tab, onTabChange, profile, onProfileChange }) => {
     setNewPassword('')
   }
 
-  const updatePreference = (key, value) => {
-    setPreferences((current) => ({ ...current, [key]: value }))
-    setPreferencesSaved(false)
-  }
-
   return (
     <section className="profile-screen">
       <div className="page-header profile-page-head">
         <h1 className="page-title">My Profile</h1>
+        <p className="page-subtitle">View your account details and update your password.</p>
       </div>
 
-      <div className="profile-tabs" role="tablist" aria-label="Profile sections">
-        {PROFILE_TABS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.key}
-            className={`profile-tab ${tab === item.key ? 'active' : ''}`}
-            onClick={() => onTabChange(item.key)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'profile' && (
-        <div className="profile-grid">
+      <div className="profile-grid">
           <section className="dash-card profile-card">
             <h2 className="profile-card-title">My Profile</h2>
             <div className="profile-identity">
@@ -1129,113 +1088,243 @@ const ProfileScreen = ({ tab, onTabChange, profile, onProfileChange }) => {
             </div>
           </section>
         </div>
-      )}
-
-      {tab === 'settings' && (
-        <div className="settings-grid">
-          <section className="dash-card profile-card">
-            <h2 className="profile-card-title">Notification Preferences</h2>
-            <div className="settings-list">
-              <div className="settings-row">
-                <div>
-                  <h3>Email notifications</h3>
-                  <p>Get updates about summaries and comparisons.</p>
-                </div>
-                <Toggle checked={preferences.email} onChange={(value) => updatePreference('email', value)} label="Email notifications" />
-              </div>
-              <div className="settings-row">
-                <div>
-                  <h3>Weekly summary digest</h3>
-                  <p>Receive a weekly overview of your research activity.</p>
-                </div>
-                <Toggle checked={preferences.weekly} onChange={(value) => updatePreference('weekly', value)} label="Weekly summary digest" />
-              </div>
-              <div className="settings-row">
-                <div>
-                  <h3>Citation alerts</h3>
-                  <p>Notify me when a saved paper gets new citations.</p>
-                </div>
-                <Toggle checked={preferences.citations} onChange={(value) => updatePreference('citations', value)} label="Citation alerts" />
-              </div>
-              <div className="settings-row">
-                <div>
-                  <h3>Auto-save summaries</h3>
-                  <p>Automatically add new summaries to My Library.</p>
-                </div>
-                <Toggle checked={preferences.autoSave} onChange={(value) => updatePreference('autoSave', value)} label="Auto-save summaries" />
-              </div>
-            </div>
-            <button type="button" className="primary-btn settings-save" onClick={() => setPreferencesSaved(true)}>
-              Save preferences
-            </button>
-            {preferencesSaved && <p className="form-message success">Preferences saved.</p>}
-          </section>
-
-          <section className="dash-card profile-card">
-            <h2 className="profile-card-title">Account</h2>
-            <div className="account-summary">
-              <div className="profile-big-avatar small">{initials.charAt(0)}</div>
-              <div>
-                <strong>{profile.name}</strong>
-                <p>{profile.email}</p>
-              </div>
-            </div>
-            <dl className="profile-facts compact">
-              <div>
-                <dt>Role</dt>
-                <dd>Researcher</dd>
-              </div>
-              <div>
-                <dt>Member since</dt>
-                <dd>Jan 2024</dd>
-              </div>
-            </dl>
-            <button type="button" className="secondary-btn" onClick={() => onTabChange('profile')}>
-              Manage profile
-            </button>
-          </section>
-        </div>
-      )}
-
-      {tab === 'help' && (
-        <div className="help-grid">
-          <section className="dash-card profile-card">
-            <h2 className="profile-card-title">Frequently Asked Questions</h2>
-            <div className="faq-list">
-              <details className="faq-item">
-                <summary>How do I upload a paper?</summary>
-                <p>Open Upload Paper from the sidebar, choose a PDF file, and LitLens AI will prepare it for summarization.</p>
-              </details>
-              <details className="faq-item">
-                <summary>How does AI Summary work?</summary>
-                <p>LitLens AI extracts the problem, objectives, methodology, and results from your paper and generates a short summary.</p>
-              </details>
-              <details className="faq-item">
-                <summary>Can I compare more than two papers?</summary>
-                <p>Yes. Compare Papers supports multiple papers so you can review methodologies, results, and limitations side by side.</p>
-              </details>
-              <details className="faq-item">
-                <summary>Where are my saved papers?</summary>
-                <p>All saved papers live in My Library, where you can search, open, or remove them.</p>
-              </details>
-            </div>
-          </section>
-
-          <section className="dash-card profile-card help-contact-card">
-            <span className="help-round-icon"><HelpIcon active /></span>
-            <h2 className="profile-card-title">Still need help?</h2>
-            <p className="muted-copy">Our support team is happy to help with your account, uploads, or research workflow.</p>
-            <a className="primary-btn" href="mailto:support@litlens.ai">Contact Support</a>
-            <p className="help-note">We usually reply within 24 hours.</p>
-          </section>
-        </div>
-      )}
     </section>
   )
 }
 
-const APP_NAV_KEYS = NAV_ITEMS.map((item) => item.key)
-const PROFILE_NAV_KEYS = ['profile', 'settings', 'help']
+const SettingsScreen = ({ profile, onOpenProfile }) => {
+  const [preferences, setPreferences] = useState({
+    email: true,
+    weekly: true,
+    citations: false,
+    autoSave: true,
+  })
+  const [preferencesSaved, setPreferencesSaved] = useState(false)
+  const initials = getInitials(profile.name)
+
+  const updatePreference = (key, value) => {
+    setPreferences((current) => ({ ...current, [key]: value }))
+    setPreferencesSaved(false)
+  }
+
+  return (
+    <section className="profile-screen settings-screen">
+      <div className="page-header profile-page-head">
+        <h1 className="page-title">Settings</h1>
+        <p className="page-subtitle">Manage notifications and your LitLens account preferences.</p>
+      </div>
+
+      <div className="settings-grid">
+        <section className="dash-card profile-card">
+          <h2 className="profile-card-title">Notification Preferences</h2>
+          <div className="settings-list">
+            <div className="settings-row">
+              <div>
+                <h3>Email notifications</h3>
+                <p>Get updates about summaries and comparisons.</p>
+              </div>
+              <Toggle checked={preferences.email} onChange={(value) => updatePreference('email', value)} label="Email notifications" />
+            </div>
+            <div className="settings-row">
+              <div>
+                <h3>Weekly summary digest</h3>
+                <p>Receive a weekly overview of your research activity.</p>
+              </div>
+              <Toggle checked={preferences.weekly} onChange={(value) => updatePreference('weekly', value)} label="Weekly summary digest" />
+            </div>
+            <div className="settings-row">
+              <div>
+                <h3>Citation alerts</h3>
+                <p>Notify me when a saved paper gets new citations.</p>
+              </div>
+              <Toggle checked={preferences.citations} onChange={(value) => updatePreference('citations', value)} label="Citation alerts" />
+            </div>
+            <div className="settings-row">
+              <div>
+                <h3>Auto-save summaries</h3>
+                <p>Automatically add new summaries to My Library.</p>
+              </div>
+              <Toggle checked={preferences.autoSave} onChange={(value) => updatePreference('autoSave', value)} label="Auto-save summaries" />
+            </div>
+          </div>
+          <button type="button" className="primary-btn settings-save" onClick={() => setPreferencesSaved(true)}>
+            Save preferences
+          </button>
+          {preferencesSaved && <p className="form-message success">Preferences saved.</p>}
+        </section>
+
+        <section className="dash-card profile-card">
+          <h2 className="profile-card-title">Account</h2>
+          <div className="account-summary">
+            <div className="profile-big-avatar small">{initials.charAt(0)}</div>
+            <div>
+              <strong>{profile.name}</strong>
+              <p>{profile.email}</p>
+            </div>
+          </div>
+          <dl className="profile-facts compact">
+            <div>
+              <dt>Role</dt>
+              <dd>Researcher</dd>
+            </div>
+            <div>
+              <dt>Member since</dt>
+              <dd>Jan 2024</dd>
+            </div>
+          </dl>
+          <button type="button" className="secondary-btn" onClick={onOpenProfile}>
+            Manage profile
+          </button>
+        </section>
+      </div>
+    </section>
+  )
+}
+
+const HelpScreen = ({ onContact }) => (
+  <section className="profile-screen help-screen">
+    <div className="page-header profile-page-head">
+      <h1 className="page-title">Help & Support</h1>
+      <p className="page-subtitle">Find quick answers or reach out to the LitLens support team.</p>
+    </div>
+
+    <div className="help-grid">
+      <section className="dash-card profile-card">
+        <h2 className="profile-card-title">Frequently Asked Questions</h2>
+        <div className="faq-list">
+          <details className="faq-item">
+            <summary>How do I upload a paper?</summary>
+            <p>Open Upload Paper from the sidebar, choose a PDF file, and LitLens AI will prepare it for summarization.</p>
+          </details>
+          <details className="faq-item">
+            <summary>How does AI Summary work?</summary>
+            <p>LitLens AI extracts the problem, objectives, methodology, and results from your paper and generates a short summary.</p>
+          </details>
+          <details className="faq-item">
+            <summary>Can I compare more than two papers?</summary>
+            <p>Yes. Compare Papers supports multiple papers so you can review methodologies, results, and limitations side by side.</p>
+          </details>
+          <details className="faq-item">
+            <summary>Where are my saved papers?</summary>
+            <p>All saved papers live in My Library, where you can search, open, or remove them.</p>
+          </details>
+        </div>
+      </section>
+
+      <section className="dash-card profile-card help-contact-card">
+        <span className="help-round-icon"><HelpIcon active /></span>
+        <h2 className="profile-card-title">Still need help?</h2>
+        <p className="muted-copy">Our support team is happy to help with your account, uploads, or research workflow.</p>
+        <button type="button" className="primary-btn" onClick={onContact}>
+          Contact Support <ArrowRightIcon />
+        </button>
+        <p className="help-note">We usually reply within 24 hours.</p>
+      </section>
+    </div>
+  </section>
+)
+
+const CONTACT_SUBJECTS = [
+  'General question',
+  'Account help',
+  'Upload issue',
+  'AI summary feedback',
+  'Technical problem',
+]
+
+const ContactScreen = ({ onBack, profile }) => {
+  const [name, setName] = useState(profile.name)
+  const [email, setEmail] = useState(profile.email)
+  const [subject, setSubject] = useState(CONTACT_SUBJECTS[0])
+  const [message, setMessage] = useState('')
+  const [attachment, setAttachment] = useState('')
+  const [sent, setSent] = useState(false)
+
+  const sendMessage = (event) => {
+    event.preventDefault()
+    if (!name.trim() || !email.trim() || !message.trim()) return
+    setSent(true)
+  }
+
+  return (
+    <section className="profile-screen contact-screen">
+      <div className="page-header profile-page-head">
+        <button type="button" className="breadcrumb-btn" onClick={onBack}>
+          <ChevronLeftIcon />
+          <span>Help & Support</span>
+        </button>
+        <h1 className="page-title">Contact Support</h1>
+        <p className="page-subtitle">Tell us what you need help with and we’ll get back to you shortly.</p>
+      </div>
+
+      <div className="contact-layout">
+        <form className="dash-card contact-form" onSubmit={sendMessage}>
+          <div className="contact-row">
+            <label className="field-label">
+              Your Name
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your name" />
+            </label>
+            <label className="field-label">
+              Email Address
+              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+            </label>
+          </div>
+
+          <label className="field-label">
+            Subject
+            <select value={subject} onChange={(event) => setSubject(event.target.value)}>
+              {CONTACT_SUBJECTS.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field-label">
+            Message
+            <textarea
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder="Describe your issue or question..."
+              rows="5"
+            />
+          </label>
+
+          <label className="attach-file">
+            <input
+              type="file"
+              onChange={(event) => setAttachment(event.target.files?.[0]?.name || '')}
+            />
+            <span className="attach-plus">+</span>
+            <span>{attachment || 'Attach a screenshot (optional)'}</span>
+          </label>
+
+          <button type="submit" className="primary-btn contact-submit">Send Message</button>
+          {sent && (
+            <p className="form-message success">
+              Thanks! Your message has been sent. Support will reply within 24 hours.
+            </p>
+          )}
+        </form>
+
+        <aside className="contact-side">
+          <section className="dash-card contact-info-card">
+            <span className="help-round-icon"><HelpIcon active /></span>
+            <h2>Need a quick answer?</h2>
+            <p>Email us at <a href="mailto:support@litlens.ai">support@litlens.ai</a></p>
+            <p className="help-note">Average response time: under 2 hours</p>
+          </section>
+
+          <section className="dash-card contact-info-card">
+            <h3>Support hours</h3>
+            <p>Monday – Friday<br />9:00 AM – 6:00 PM</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+  )
+}
+
+const APP_NAV_KEYS = [...NAV_ITEMS.map((item) => item.key), 'profile', 'contact']
 
 const getInitialNav = () => {
   const fromHash = window.location.hash.replace('#', '')
@@ -1332,7 +1421,14 @@ export default function App() {
             <button className="notification-btn" aria-label="Notifications">
               <BellIcon />
             </button>
-            <div className="user-avatar">{topInitial}</div>
+            <button
+              type="button"
+              className="user-avatar user-avatar-btn"
+              onClick={() => handleNavSelect('profile')}
+              aria-label="Open My Profile"
+            >
+              {topInitial}
+            </button>
           </div>
         </header>
 
@@ -1346,13 +1442,17 @@ export default function App() {
           {activeNav === 'gap' && <ResearchGapScreen onBack={() => handleNavSelect('compare')} />}
           {activeNav === 'related' && <RelatedPapersScreen />}
           {activeNav === 'citation' && <RelatedPapersScreen />}
-          {PROFILE_NAV_KEYS.includes(activeNav) && (
-            <ProfileScreen
-              tab={activeNav}
-              onTabChange={handleNavSelect}
-              profile={profile}
-              onProfileChange={setProfile}
-            />
+          {activeNav === 'profile' && (
+            <ProfileScreen profile={profile} onProfileChange={setProfile} />
+          )}
+          {activeNav === 'settings' && (
+            <SettingsScreen profile={profile} onOpenProfile={() => handleNavSelect('profile')} />
+          )}
+          {activeNav === 'help' && (
+            <HelpScreen onContact={() => handleNavSelect('contact')} />
+          )}
+          {activeNav === 'contact' && (
+            <ContactScreen profile={profile} onBack={() => handleNavSelect('help')} />
           )}
           {activeNav === 'library' && <div className="empty-state">My Library coming soon</div>}
           {activeNav === 'upload' && <div className="empty-state">Upload Paper coming soon</div>}
