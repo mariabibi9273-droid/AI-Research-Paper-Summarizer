@@ -867,6 +867,172 @@ const ResearchGapScreen = () => {
   )
 }
 
+// ---------- Screen: Upload Paper ----------
+const CloudUpIcon = ({ size = 40 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 18a4.5 4.5 0 0 1-.4-9A5.5 5.5 0 0 1 17.3 8.4 3.8 3.8 0 0 1 17 18" />
+    <path d="M12 12v6M9.5 14.5 12 12l2.5 2.5" />
+  </svg>
+)
+
+const UploadArrowIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 16V4M7 9l5-5 5 5" />
+    <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+  </svg>
+)
+
+const UPLOAD_MAX_SIZE = 50 * 1024 * 1024
+
+const formatUploadSize = (bytes) =>
+  bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
+
+const UploadScreen = () => {
+  const [uploads, setUploads] = useState([
+    { id: 'demo-1', name: 'AI_in_Healthcare.pdf', size: '2.4 MB', progress: 75 },
+    { id: 'demo-2', name: 'ML_Survey.pdf', size: '1.8 MB', progress: 45 },
+    { id: 'demo-3', name: 'Research_Gap.pdf', size: '3.1 MB', progress: 100 },
+  ])
+  const [dragging, setDragging] = useState(false)
+  const [error, setError] = useState('')
+  const inputRef = useRef(null)
+
+  const hasActiveUploads = uploads.some((upload) => upload.progress < 100)
+
+  useEffect(() => {
+    if (!hasActiveUploads) return undefined
+    const timer = window.setInterval(() => {
+      setUploads((list) =>
+        list.map((upload) =>
+          upload.progress < 100
+            ? { ...upload, progress: Math.min(100, upload.progress + Math.ceil(Math.random() * 6)) }
+            : upload,
+        ),
+      )
+    }, 700)
+    return () => window.clearInterval(timer)
+  }, [hasActiveUploads])
+
+  const addFiles = (fileList) => {
+    const files = Array.from(fileList || [])
+    if (!files.length) return
+    const rejected = files.filter(
+      (file) =>
+        !(file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) ||
+        file.size > UPLOAD_MAX_SIZE,
+    )
+    const accepted = files.filter((file) => !rejected.includes(file))
+    setError(rejected.length ? `${rejected.length} file(s) skipped. Only PDF files up to 50MB are allowed.` : '')
+    if (!accepted.length) return
+    setUploads((list) => [
+      ...accepted.map((file) => ({
+        id: `${file.name}-${file.lastModified}-${Math.random()}`,
+        name: file.name,
+        size: formatUploadSize(file.size),
+        progress: 0,
+      })),
+      ...list,
+    ])
+  }
+
+  const removeUpload = (id) => {
+    setUploads((list) => list.filter((upload) => upload.id !== id))
+  }
+
+  return (
+    <section className="screen-panel upload-screen">
+      <div className="page-header">
+        <h2 className="page-title">Upload Paper</h2>
+        <p className="page-subtitle">Upload research papers to analyze, summarize, and compare</p>
+      </div>
+
+      <div
+        className={`upload-dropzone${dragging ? ' is-dragging' : ''}`}
+        onDragOver={(event) => {
+          event.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault()
+          setDragging(false)
+          addFiles(event.dataTransfer.files)
+        }}
+      >
+        <div className="upload-drop-inner">
+          <span className="upload-cloud"><CloudUpIcon /></span>
+          <h3 className="upload-drop-title">Drag &amp; Drop your PDF here</h3>
+          <p className="upload-drop-sub">Or click to browse files from your device</p>
+          <button type="button" className="upload-browse-btn" onClick={() => inputRef.current?.click()}>
+            <UploadArrowIcon /> Upload Paper
+          </button>
+          <p className="upload-hint">Supported format: PDF • Max file size: 50MB</p>
+          {error && <p className="upload-error">{error}</p>}
+          <input
+            ref={inputRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            multiple
+            className="upload-file-input"
+            onChange={(event) => {
+              addFiles(event.target.files)
+              event.target.value = ''
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="upload-list-head">
+        <h3 className="upload-list-title">Uploads</h3>
+        <span className="upload-count-badge">{uploads.length} files</span>
+      </div>
+
+      <div className="upload-list-card">
+        {uploads.length === 0 && <p className="upload-empty">No papers uploaded yet.</p>}
+        {uploads.map((upload) => {
+          const done = upload.progress >= 100
+          return (
+            <div key={upload.id} className={`upload-row${done ? ' is-done' : ''}`}>
+              <span className="upload-row-icon">
+                <CloudUpIcon size={26} />
+                {done && (
+                  <span className="upload-check">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="m2.5 6 2.3 2.3L9.5 3.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
+              </span>
+              <div className="upload-row-info">
+                <p className="upload-row-name">{upload.name}</p>
+                <p className="upload-row-meta">{upload.size} • {done ? 'Upload complete' : 'Uploading...'}</p>
+              </div>
+              <div className="upload-row-progress">
+                <span className="upload-row-percent">{done ? `✓${upload.progress}%` : `${upload.progress}%`}</span>
+                <div
+                  className="upload-row-bar"
+                  role="progressbar"
+                  aria-label={`${upload.name} upload progress`}
+                  aria-valuenow={upload.progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <span style={{ width: `${upload.progress}%` }} />
+                </div>
+              </div>
+              <button type="button" className="upload-remove" aria-label={`Remove ${upload.name}`} onClick={() => removeUpload(upload.id)}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 // ---------- Screen: Dashboard ----------
 const ACTIVITY_DATA = {
   '7D': {
@@ -1615,7 +1781,7 @@ export default function App() {
             <ContactScreen profile={profile} onBack={() => handleNavSelect('help')} />
           )}
           {activeNav === 'library' && <div className="empty-state">My Library coming soon</div>}
-          {activeNav === 'upload' && <div className="empty-state">Upload Paper coming soon</div>}
+          {activeNav === 'upload' && <UploadScreen />}
         </div>
       </main>
     </div>
