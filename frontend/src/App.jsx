@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import logo from '../images/litlens-logo.png'
 import './index.css'
 
@@ -78,6 +78,20 @@ const CitationIcon = ({ active }) => (
     <circle cx="15.5" cy="4.5" r="1.6" />
     <circle cx="10" cy="16.5" r="1.6" />
     <path d="M5.6 5.6 8.6 8.6M14.4 5.6 11.4 8.6M10 12v2.9" />
+  </NavIcon>
+)
+
+const SettingsIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <circle cx="10" cy="10" r="3" />
+    <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" />
+  </NavIcon>
+)
+
+const HelpIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <circle cx="10" cy="10" r="8" />
+    <path d="M7.8 7.5a2.3 2.3 0 1 1 3.4 2c-.8.4-1.2 1-1.2 1.9M10 14.5v.2" />
   </NavIcon>
 )
 
@@ -171,16 +185,56 @@ const ArrowRightIcon = () => (
   </svg>
 )
 
+const DocumentIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M6 3h8l4 4v14H6z" stroke="#5a4fcf" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="M14 3v5h5M9 12h6M9 16h6" stroke="#5a4fcf" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+)
+
+const CheckCircleIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="9" fill="#16a34a" />
+    <path d="m8 12 2.5 2.5L16 9" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const ScalesIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M12 3v17M7 20h10M4 7h16M6 7l-3 6h6zM18 7l-3 6h6z" stroke="#ea8a2f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const ChartBarIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <path d="M4 20V10M10 20V5M16 20v-7M22 20H2" stroke="#5a4fcf" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+)
+
+const BoltIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <path d="m13 2-8 12h6l-1 8 9-13h-6z" stroke="#5a4fcf" strokeWidth="1.8" strokeLinejoin="round" />
+  </svg>
+)
+
+const DownloadIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path d="M12 3v11M8 10l4 4 4-4M5 20h14" stroke="#5a4fcf" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
 // ---------- Nav items ----------
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', Icon: HomeIcon },
   { key: 'library', label: 'My Library', Icon: LibraryIcon },
   { key: 'upload', label: 'Upload Paper', Icon: UploadIcon },
   { key: 'summary', label: 'AI Summary', Icon: SparklesIcon },
-  { key: 'compare', label: 'Compare', Icon: CompareIcon },
+  { key: 'compare', label: 'Compare Papers', Icon: CompareIcon },
   { key: 'gap', label: 'Research Gap', Icon: ResearchIcon },
   { key: 'related', label: 'Related Papers', Icon: RelatedIcon },
   { key: 'citation', label: 'Citation Network', Icon: CitationIcon },
+  { key: 'settings', label: 'Settings', Icon: SettingsIcon },
+  { key: 'help', label: 'Help & Support', Icon: HelpIcon },
 ]
 
 const NavItem = ({ item, active, onSelect }) => {
@@ -653,15 +707,639 @@ const ResearchGapScreen = ({ onBack }) => (
   </section>
 )
 
-const APP_NAV_KEYS = NAV_ITEMS.map((item) => item.key)
+// ---------- Screen: Dashboard ----------
+const ACTIVITY_DATA = {
+  '7D': {
+    labels: ['Mon 8', 'Tue 9', 'Wed 10', 'Thu 11', 'Fri 12', 'Sat 13', 'Sun 14'],
+    values: [2, 4, 3, 4, 6, 4, 6],
+  },
+  '30D': {
+    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'],
+    values: [3, 5, 4, 5, 6, 5, 7],
+  },
+  '90D': {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+    values: [2, 3, 4, 5, 6, 7, 8],
+  },
+}
+
+const DASHBOARD_STATS = [
+  { label: 'Total Papers', value: '12', trend: '+2 this week', tone: 'purple', Icon: DocumentIcon },
+  { label: 'Summaries', value: '8', trend: '+1 this week', tone: 'green', Icon: CheckCircleIcon },
+  { label: 'Comparisons', value: '3', trend: '+1 this week', tone: 'orange', Icon: ScalesIcon },
+]
+
+const QUICK_ACTIONS = [
+  { key: 'upload', title: 'Upload Paper', subtitle: 'Add new research', tone: 'purple', Icon: UploadIcon },
+  { key: 'compare', title: 'Compare Papers', subtitle: 'Find similarities', tone: 'green', Icon: CompareIcon },
+  { key: 'gap', title: 'Find Research Gap', subtitle: 'Discover gaps', tone: 'purple', Icon: ResearchIcon },
+  { key: 'summary', title: 'Get AI Summary', subtitle: 'Summarize instantly', tone: 'purple', Icon: SparklesIcon },
+]
+
+const RECENT_PAPERS = [
+  { title: 'AI in Healthcare', meta: 'Dec 14, 2026 • 2.4 MB', status: 'Summarized', tone: 'summarized' },
+  { title: 'ML Survey Paper', meta: 'Dec 12, 2026 • 1.8 MB', status: 'Analyzed', tone: 'analyzed' },
+  { title: 'Research Gap Analysis', meta: 'Dec 10, 2026 • 3.1 MB', status: 'Complete', tone: 'complete' },
+]
+
+const RESEARCH_INSIGHTS = [
+  'Most research focuses on AI & ML.',
+  'Research gap found in recent papers.',
+  'Consider exploring real-time solutions.',
+]
+
+const DashboardArt = () => (
+  <svg viewBox="0 0 240 180" className="dash-art" aria-hidden="true">
+    <circle cx="166" cy="66" r="54" fill="rgba(255, 255, 255, 0.12)" />
+    <path d="M43 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="rgba(255, 255, 255, 0.7)" />
+    <g transform="translate(24 46)">
+      <rect x="0" y="76" width="98" height="18" rx="5" fill="#9b8ef2" />
+      <rect x="6" y="57" width="98" height="18" rx="5" fill="#c3b8f8" />
+      <rect x="0" y="38" width="98" height="18" rx="5" fill="#e8e3ff" />
+      <rect x="10" y="43" width="32" height="4" rx="2" fill="#8b7ff0" />
+    </g>
+    <g transform="translate(130 18)">
+      <rect x="0" y="0" width="80" height="96" rx="12" fill="#f7f5ff" />
+      <rect x="13" y="15" width="54" height="6" rx="3" fill="#c9c1f5" />
+      <rect x="13" y="29" width="44" height="5" rx="2.5" fill="#ddd8f8" />
+      <rect x="13" y="41" width="50" height="5" rx="2.5" fill="#ddd8f8" />
+      <rect x="13" y="53" width="36" height="5" rx="2.5" fill="#ddd8f8" />
+      <rect x="23" y="68" width="44" height="36" rx="8" fill="#5a4fcf" />
+      <text x="45" y="91" textAnchor="middle" fontSize="15" fontWeight="700" fill="#ffffff">
+        AI
+      </text>
+    </g>
+  </svg>
+)
+
+const DashboardScreen = ({ onNavigate, userName }) => {
+  const [range, setRange] = useState('7D')
+  const activity = ACTIVITY_DATA[range]
+  const chart = { width: 560, height: 230, left: 34, right: 18, top: 18, bottom: 42, max: 8 }
+  const plotWidth = chart.width - chart.left - chart.right
+  const plotHeight = chart.height - chart.top - chart.bottom
+  const points = activity.values.map((value, index) => ({
+    value,
+    x: chart.left + (plotWidth / (activity.values.length - 1)) * index,
+    y: chart.top + plotHeight - (value / chart.max) * plotHeight,
+  }))
+  const linePath = points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')
+  const areaPath = `${linePath} L ${points[points.length - 1].x} ${chart.top + plotHeight} L ${points[0].x} ${chart.top + plotHeight} Z`
+  const peak = points.reduce((best, point) => (point.value > best.value ? point : best), points[0])
+
+  return (
+    <section className="dashboard-screen">
+      <div className="dash-top">
+        <div className="dash-hero">
+          <div className="dash-hero-copy">
+            <h1>Welcome Back, {userName}! 👋</h1>
+            <p>Turn complex research into clear insights with LitLens AI.</p>
+            <button className="dash-hero-btn" onClick={() => onNavigate('upload')}>
+              Upload Your First Paper <ArrowRightIcon />
+            </button>
+          </div>
+          <DashboardArt />
+        </div>
+
+        {DASHBOARD_STATS.map((stat) => {
+          const Icon = stat.Icon
+          return (
+            <article className={`dash-stat ${stat.tone}`} key={stat.label}>
+              <span className="dash-stat-icon"><Icon /></span>
+              <p className="dash-stat-value">{stat.value}</p>
+              <p className="dash-stat-label">{stat.label}</p>
+              <p className="dash-stat-trend">↑ {stat.trend}</p>
+            </article>
+          )
+        })}
+      </div>
+
+      <div className="dash-middle">
+        <section className="dash-card activity-card">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title"><ChartBarIcon /> Your Research Activity</h2>
+            <div className="range-switch">
+              {Object.keys(ACTIVITY_DATA).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={range === option ? 'active' : ''}
+                  onClick={() => setRange(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="chart-wrap">
+            <svg viewBox={`0 0 ${chart.width} ${chart.height}`} className="activity-chart" role="img" aria-label="Research activity chart">
+              <defs>
+                <linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#5a4fcf" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#5a4fcf" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {[0, 2, 4, 6, 8].map((tick) => {
+                const y = chart.top + plotHeight - (tick / chart.max) * plotHeight
+                return (
+                  <g key={tick}>
+                    <line x1={chart.left} x2={chart.width - chart.right} y1={y} y2={y} stroke="#e4e4f0" strokeWidth="1" />
+                    <text x={chart.left - 10} y={y + 4} textAnchor="end" fontSize="11" fill="#8a8da3">{tick}</text>
+                  </g>
+                )
+              })}
+              <path d={areaPath} fill="url(#activityFill)" />
+              <path d={linePath} fill="none" stroke="#5a4fcf" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              {points.map((point, index) => (
+                <circle key={index} cx={point.x} cy={point.y} r="4.5" fill="#ffffff" stroke="#5a4fcf" strokeWidth="2.5" />
+              ))}
+              {points.map((point, index) => (
+                <text key={activity.labels[index]} x={point.x} y={chart.height - 16} textAnchor="middle" fontSize="11" fill="#6b6f86">
+                  {activity.labels[index]}
+                </text>
+              ))}
+            </svg>
+            <span
+              className="chart-tooltip"
+              style={{ left: `${(peak.x / chart.width) * 100}%` }}
+            >
+              {peak.value} Papers
+            </span>
+          </div>
+        </section>
+
+        <section className="dash-card quick-card">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title"><BoltIcon /> Quick Actions</h2>
+          </div>
+          <div className="quick-actions-grid">
+            {QUICK_ACTIONS.map((action) => {
+              const Icon = action.Icon
+              return (
+                <button type="button" className="quick-action" key={action.key} onClick={() => onNavigate(action.key)}>
+                  <span className={`quick-icon ${action.tone}`}><Icon /></span>
+                  <span className="quick-copy">
+                    <strong>{action.title}</strong>
+                    <small>{action.subtitle}</small>
+                  </span>
+                  <span className="quick-arrow"><ArrowRightIcon /></span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      </div>
+
+      <div className="dash-bottom">
+        <section className="dash-card recent-card">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title"><DocumentIcon /> Recent Papers</h2>
+            <button type="button" className="dash-link" onClick={() => onNavigate('library')}>
+              View All <ArrowRightIcon />
+            </button>
+          </div>
+          <div className="recent-list">
+            {RECENT_PAPERS.map((paper) => (
+              <div className="recent-row" key={paper.title}>
+                <span className="pdf-badge">PDF</span>
+                <div className="recent-copy">
+                  <h3>{paper.title}</h3>
+                  <p>{paper.meta}</p>
+                </div>
+                <span className={`status-pill ${paper.tone}`}>{paper.status}</span>
+                <button
+                  type="button"
+                  className="download-btn"
+                  aria-label={`Download ${paper.title}`}
+                  onClick={() => alert(`Downloading: ${paper.title}`)}
+                >
+                  <DownloadIcon />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="dash-card insights-card">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title"><span className="insight-bulb">💡</span> Research Insights</h2>
+            <button type="button" className="dash-link" onClick={() => onNavigate('gap')}>
+              View Insights <ArrowRightIcon />
+            </button>
+          </div>
+          <div className="insights-body">
+            <div className="insight-donut">
+              <div className="insight-donut-inner">
+                <strong>85%</strong>
+                <span>Research Progress</span>
+              </div>
+            </div>
+            <div className="insight-list">
+              <h3>Key Insights</h3>
+              {RESEARCH_INSIGHTS.map((insight) => (
+                <p key={insight}><span className="insight-check">✓</span> {insight}</p>
+              ))}
+            </div>
+          </div>
+          <div className="insight-tip">
+            <SparklesIcon /> <span>Tip: Try comparing 2-3 papers for deeper insights!</span>
+          </div>
+        </section>
+      </div>
+    </section>
+  )
+}
+
+// ---------- Screen: My Profile / Settings / Help ----------
+const getInitials = (name) => (
+  name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+)
+
+const Toggle = ({ checked, onChange, label }) => (
+  <label className="switch">
+    <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} aria-label={label} />
+    <span className="switch-track"><span className="switch-thumb" /></span>
+  </label>
+)
+
+const ProfileScreen = ({ profile, onProfileChange }) => {
+  const [editing, setEditing] = useState(false)
+  const [draftName, setDraftName] = useState(profile.name)
+  const [draftEmail, setDraftEmail] = useState(profile.email)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [passwordMessage, setPasswordMessage] = useState(null)
+
+  const initials = getInitials(profile.name)
+
+  const startEditing = () => {
+    setDraftName(profile.name)
+    setDraftEmail(profile.email)
+    setEditing(true)
+  }
+
+  const saveProfile = (event) => {
+    event.preventDefault()
+    const name = draftName.trim()
+    const email = draftEmail.trim()
+    if (!name || !email) return
+    onProfileChange({ name, email })
+    setEditing(false)
+  }
+
+  const updatePassword = (event) => {
+    event.preventDefault()
+    if (!currentPassword || !newPassword) {
+      setPasswordMessage({ type: 'error', text: 'Please fill in both password fields.' })
+      return
+    }
+    if (newPassword.length < 6) {
+      setPasswordMessage({ type: 'error', text: 'New password must be at least 6 characters.' })
+      return
+    }
+    setPasswordMessage({ type: 'success', text: 'Password updated successfully.' })
+    setCurrentPassword('')
+    setNewPassword('')
+  }
+
+  return (
+    <section className="profile-screen">
+      <div className="page-header profile-page-head">
+        <h1 className="page-title">My Profile</h1>
+        <p className="page-subtitle">View your account details and update your password.</p>
+      </div>
+
+      <div className="profile-grid">
+          <section className="dash-card profile-card">
+            <h2 className="profile-card-title">My Profile</h2>
+            <div className="profile-identity">
+              <div className="profile-big-avatar">{initials.charAt(0)}</div>
+              {editing ? (
+                <form className="profile-edit-form" onSubmit={saveProfile}>
+                  <label className="field-label">
+                    Full Name
+                    <input value={draftName} onChange={(event) => setDraftName(event.target.value)} />
+                  </label>
+                  <label className="field-label">
+                    Email Address
+                    <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
+                  </label>
+                  <div className="profile-form-actions">
+                    <button type="submit" className="primary-btn">Save</button>
+                    <button type="button" className="ghost-btn" onClick={() => setEditing(false)}>Cancel</button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <h3 className="profile-name">{profile.name}</h3>
+                  <p className="profile-email">{profile.email}</p>
+                  <button type="button" className="primary-btn profile-edit-btn" onClick={startEditing}>
+                    Edit Profile
+                  </button>
+                </>
+              )}
+            </div>
+            <dl className="profile-facts">
+              <div>
+                <dt>Role</dt>
+                <dd>Researcher</dd>
+              </div>
+              <div>
+                <dt>Joined</dt>
+                <dd>Jan 2024</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="dash-card profile-card">
+            <h2 className="profile-card-title">Account Settings</h2>
+            <div className="account-block">
+              <h3>Change Password</h3>
+              <p className="muted-copy">Update your password to keep your account secure.</p>
+              <form className="account-form" onSubmit={updatePassword}>
+                <label className="field-label">
+                  Current Password
+                  <input
+                    type="password"
+                    value={currentPassword}
+                    onChange={(event) => setCurrentPassword(event.target.value)}
+                    placeholder="Enter current password"
+                  />
+                </label>
+                <label className="field-label">
+                  New Password
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(event) => setNewPassword(event.target.value)}
+                    placeholder="Enter new password"
+                  />
+                </label>
+                <button type="submit" className="primary-btn">Update password</button>
+                {passwordMessage && <p className={`form-message ${passwordMessage.type}`}>{passwordMessage.text}</p>}
+              </form>
+            </div>
+          </section>
+        </div>
+    </section>
+  )
+}
+
+const SettingsScreen = ({ profile, onOpenProfile }) => {
+  const [preferences, setPreferences] = useState({
+    email: true,
+    weekly: true,
+    citations: false,
+    autoSave: true,
+  })
+  const [preferencesSaved, setPreferencesSaved] = useState(false)
+  const initials = getInitials(profile.name)
+
+  const updatePreference = (key, value) => {
+    setPreferences((current) => ({ ...current, [key]: value }))
+    setPreferencesSaved(false)
+  }
+
+  return (
+    <section className="profile-screen settings-screen">
+      <div className="page-header profile-page-head">
+        <h1 className="page-title">Settings</h1>
+        <p className="page-subtitle">Manage notifications and your LitLens account preferences.</p>
+      </div>
+
+      <div className="settings-grid">
+        <section className="dash-card profile-card">
+          <h2 className="profile-card-title">Notification Preferences</h2>
+          <div className="settings-list">
+            <div className="settings-row">
+              <div>
+                <h3>Email notifications</h3>
+                <p>Get updates about summaries and comparisons.</p>
+              </div>
+              <Toggle checked={preferences.email} onChange={(value) => updatePreference('email', value)} label="Email notifications" />
+            </div>
+            <div className="settings-row">
+              <div>
+                <h3>Weekly summary digest</h3>
+                <p>Receive a weekly overview of your research activity.</p>
+              </div>
+              <Toggle checked={preferences.weekly} onChange={(value) => updatePreference('weekly', value)} label="Weekly summary digest" />
+            </div>
+            <div className="settings-row">
+              <div>
+                <h3>Citation alerts</h3>
+                <p>Notify me when a saved paper gets new citations.</p>
+              </div>
+              <Toggle checked={preferences.citations} onChange={(value) => updatePreference('citations', value)} label="Citation alerts" />
+            </div>
+            <div className="settings-row">
+              <div>
+                <h3>Auto-save summaries</h3>
+                <p>Automatically add new summaries to My Library.</p>
+              </div>
+              <Toggle checked={preferences.autoSave} onChange={(value) => updatePreference('autoSave', value)} label="Auto-save summaries" />
+            </div>
+          </div>
+          <button type="button" className="primary-btn settings-save" onClick={() => setPreferencesSaved(true)}>
+            Save preferences
+          </button>
+          {preferencesSaved && <p className="form-message success">Preferences saved.</p>}
+        </section>
+
+        <section className="dash-card profile-card">
+          <h2 className="profile-card-title">Account</h2>
+          <div className="account-summary">
+            <div className="profile-big-avatar small">{initials.charAt(0)}</div>
+            <div>
+              <strong>{profile.name}</strong>
+              <p>{profile.email}</p>
+            </div>
+          </div>
+          <dl className="profile-facts compact">
+            <div>
+              <dt>Role</dt>
+              <dd>Researcher</dd>
+            </div>
+            <div>
+              <dt>Member since</dt>
+              <dd>Jan 2024</dd>
+            </div>
+          </dl>
+          <button type="button" className="secondary-btn" onClick={onOpenProfile}>
+            Manage profile
+          </button>
+        </section>
+      </div>
+    </section>
+  )
+}
+
+const HelpScreen = ({ onContact }) => (
+  <section className="profile-screen help-screen">
+    <div className="page-header profile-page-head">
+      <h1 className="page-title">Help & Support</h1>
+      <p className="page-subtitle">Find quick answers or reach out to the LitLens support team.</p>
+    </div>
+
+    <div className="help-grid">
+      <section className="dash-card profile-card">
+        <h2 className="profile-card-title">Frequently Asked Questions</h2>
+        <div className="faq-list">
+          <details className="faq-item">
+            <summary>How do I upload a paper?</summary>
+            <p>Open Upload Paper from the sidebar, choose a PDF file, and LitLens AI will prepare it for summarization.</p>
+          </details>
+          <details className="faq-item">
+            <summary>How does AI Summary work?</summary>
+            <p>LitLens AI extracts the problem, objectives, methodology, and results from your paper and generates a short summary.</p>
+          </details>
+          <details className="faq-item">
+            <summary>Can I compare more than two papers?</summary>
+            <p>Yes. Compare Papers supports multiple papers so you can review methodologies, results, and limitations side by side.</p>
+          </details>
+          <details className="faq-item">
+            <summary>Where are my saved papers?</summary>
+            <p>All saved papers live in My Library, where you can search, open, or remove them.</p>
+          </details>
+        </div>
+      </section>
+
+      <section className="dash-card profile-card help-contact-card">
+        <span className="help-round-icon"><HelpIcon active /></span>
+        <h2 className="profile-card-title">Still need help?</h2>
+        <p className="muted-copy">Our support team is happy to help with your account, uploads, or research workflow.</p>
+        <button type="button" className="primary-btn" onClick={onContact}>
+          Contact Support <ArrowRightIcon />
+        </button>
+        <p className="help-note">We usually reply within 24 hours.</p>
+      </section>
+    </div>
+  </section>
+)
+
+const CONTACT_SUBJECTS = [
+  'General question',
+  'Account help',
+  'Upload issue',
+  'AI summary feedback',
+  'Technical problem',
+]
+
+const ContactScreen = ({ onBack, profile }) => {
+  const [name, setName] = useState(profile.name)
+  const [email, setEmail] = useState(profile.email)
+  const [subject, setSubject] = useState(CONTACT_SUBJECTS[0])
+  const [message, setMessage] = useState('')
+  const [attachment, setAttachment] = useState('')
+  const [sent, setSent] = useState(false)
+
+  const sendMessage = (event) => {
+    event.preventDefault()
+    if (!name.trim() || !email.trim() || !message.trim()) return
+    setSent(true)
+  }
+
+  return (
+    <section className="profile-screen contact-screen">
+      <div className="page-header profile-page-head">
+        <button type="button" className="breadcrumb-btn" onClick={onBack}>
+          <ChevronLeftIcon />
+          <span>Help & Support</span>
+        </button>
+        <h1 className="page-title">Contact Support</h1>
+        <p className="page-subtitle">Tell us what you need help with and we’ll get back to you shortly.</p>
+      </div>
+
+      <div className="contact-layout">
+        <form className="dash-card contact-form" onSubmit={sendMessage}>
+          <div className="contact-row">
+            <label className="field-label">
+              Your Name
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your name" />
+            </label>
+            <label className="field-label">
+              Email Address
+              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+            </label>
+          </div>
+
+          <label className="field-label">
+            Subject
+            <select value={subject} onChange={(event) => setSubject(event.target.value)}>
+              {CONTACT_SUBJECTS.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field-label">
+            Message
+            <textarea
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder="Describe your issue or question..."
+              rows="5"
+            />
+          </label>
+
+          <label className="attach-file">
+            <input
+              type="file"
+              onChange={(event) => setAttachment(event.target.files?.[0]?.name || '')}
+            />
+            <span className="attach-plus">+</span>
+            <span>{attachment || 'Attach a screenshot (optional)'}</span>
+          </label>
+
+          <button type="submit" className="primary-btn contact-submit">Send Message</button>
+          {sent && (
+            <p className="form-message success">
+              Thanks! Your message has been sent. Support will reply within 24 hours.
+            </p>
+          )}
+        </form>
+
+        <aside className="contact-side">
+          <section className="dash-card contact-info-card">
+            <span className="help-round-icon"><HelpIcon active /></span>
+            <h2>Need a quick answer?</h2>
+            <p>Email us at <a href="mailto:support@litlens.ai">support@litlens.ai</a></p>
+            <p className="help-note">Average response time: under 2 hours</p>
+          </section>
+
+          <section className="dash-card contact-info-card">
+            <h3>Support hours</h3>
+            <p>Monday – Friday<br />9:00 AM – 6:00 PM</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+  )
+}
+
+const APP_NAV_KEYS = [...NAV_ITEMS.map((item) => item.key), 'profile', 'contact']
 
 const getInitialNav = () => {
   const fromHash = window.location.hash.replace('#', '')
-  return APP_NAV_KEYS.includes(fromHash) && fromHash !== 'library' ? fromHash : 'summary'
+  return APP_NAV_KEYS.includes(fromHash) && fromHash !== 'library' ? fromHash : 'dashboard'
 }
 
 export default function App() {
   const [activeNav, setActiveNav] = useState(getInitialNav)
+  const contentRef = useRef(null)
+  const [profile, setProfile] = useState({
+    name: 'Maria Bibi',
+    email: 'maria.bibi@example.com',
+  })
+  const sidebarInitials = getInitials(profile.name)
+  const topInitial = profile.name.trim().charAt(0).toUpperCase()
 
   useEffect(() => {
     const syncWithHash = () => {
@@ -671,6 +1349,10 @@ export default function App() {
     window.addEventListener('hashchange', syncWithHash)
     return () => window.removeEventListener('hashchange', syncWithHash)
   }, [])
+
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0
+  }, [activeNav])
 
   const handleNavSelect = (key) => {
     if (key === 'library') {
@@ -711,9 +1393,10 @@ export default function App() {
 
         <div className="profile-section">
           <div className="profile-row">
-            <div className="profile-avatar">R</div>
+            <div className="profile-avatar">{sidebarInitials}</div>
             <div className="profile-info">
-              <p>Romaija</p>
+              <p>{profile.name}</p>
+              <span>{profile.email}</span>
             </div>
             <button className="logout-btn" onClick={handleLogout} aria-label="Log out">
               <LogoutIcon />
@@ -738,18 +1421,39 @@ export default function App() {
             <button className="notification-btn" aria-label="Notifications">
               <BellIcon />
             </button>
-            <div className="user-avatar">R</div>
+            <button
+              type="button"
+              className="user-avatar user-avatar-btn"
+              onClick={() => handleNavSelect('profile')}
+              aria-label="Open My Profile"
+            >
+              {topInitial}
+            </button>
           </div>
         </header>
 
         {/* Scrollable content */}
-        <div className="content">
+        <div className="content" ref={contentRef}>
+          {activeNav === 'dashboard' && (
+            <DashboardScreen onNavigate={handleNavSelect} userName={profile.name.trim().split(/\s+/)[0]} />
+          )}
           {activeNav === 'summary' && <SummaryScreen />}
           {activeNav === 'compare' && <ComparePapersScreen onViewGap={() => handleNavSelect('gap')} />}
           {activeNav === 'gap' && <ResearchGapScreen onBack={() => handleNavSelect('compare')} />}
           {activeNav === 'related' && <RelatedPapersScreen />}
           {activeNav === 'citation' && <RelatedPapersScreen />}
-          {activeNav === 'dashboard' && <div className="empty-state">Dashboard coming soon</div>}
+          {activeNav === 'profile' && (
+            <ProfileScreen profile={profile} onProfileChange={setProfile} />
+          )}
+          {activeNav === 'settings' && (
+            <SettingsScreen profile={profile} onOpenProfile={() => handleNavSelect('profile')} />
+          )}
+          {activeNav === 'help' && (
+            <HelpScreen onContact={() => handleNavSelect('contact')} />
+          )}
+          {activeNav === 'contact' && (
+            <ContactScreen profile={profile} onBack={() => handleNavSelect('help')} />
+          )}
           {activeNav === 'library' && <div className="empty-state">My Library coming soon</div>}
           {activeNav === 'upload' && <div className="empty-state">Upload Paper coming soon</div>}
         </div>
