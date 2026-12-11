@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: resolve('index.html'),
         login: resolve('login.html'),
+        signup: resolve('signup.html'),
         library: resolve('library.html'),
       },
     },

@@ -637,75 +637,181 @@ const ComparePapersScreen = ({ onViewGap }) => {
 }
 
 // ---------- Screen: Research Gap ----------
-const RESEARCH_GAPS = [
+const GAP_PAPERS = [
+  'Deep Learning for Healthcare',
+  'AI in Education',
+  'Transformer Models in Medicine',
+  'NLP for Scientific Text',
+  'Computer Vision in Clinical Trials',
+]
+
+const IDENTIFIED_GAPS = [
   {
-    title: 'Limited validated datasets',
-    description:
-      'All three studies rely on proprietary or small-scale data, which limits how well the results generalise to real clinical settings.',
-    tag: 'Data & Validation',
+    title: 'Identified Gap 1',
+    sub: 'Limited Dataset Diversity',
+    badge: '78% severity',
+    tone: 'orange',
+    value: '78%',
+    bar: 78,
+    icon: 'chart',
   },
   {
-    title: 'Real-time inference is not optimized',
-    description:
-      'Only one paper explores real-time performance. Scalability and latency are inconsistent across the compared approaches.',
-    tag: 'Performance',
+    title: 'Identified Gap 2',
+    sub: 'Lack of Real-World Validation',
+    pill: { text: 'High', cls: 'high' },
+    label: 'Gap',
+    tone: 'blue',
+    value: '64%',
+    bar: 64,
+    icon: 'spark',
   },
   {
-    title: 'Explainability is still missing',
-    description:
-      'Current models lack interpretability, which makes clinical adoption and regulatory approval difficult.',
-    tag: 'Trust & Adoption',
+    title: 'Identified Gap 3',
+    sub: 'No Explainability Framework',
+    pill: { text: 'Critical', cls: 'critical' },
+    tone: 'purple',
+    value: '92%',
+    bar: 92,
+    icon: 'shield',
   },
 ]
 
-const RESEARCH_DIRECTIONS = [
-  'Build a shared, clinically validated benchmark dataset across institutions.',
-  'Optimize hybrid architectures for low-latency, real-time inference at scale.',
-  'Add explainability layers (attention maps, SHAP) to support clinical adoption.',
+const FUTURE_DIRECTIONS = [
+  'Investigate diverse, multi-demographic datasets to improve generalizability across populations.',
+  'Conduct longitudinal studies to validate AI models in real-world healthcare and education settings.',
+  'Develop interpretable/explainable AI frameworks tailored to non-technical stakeholders.',
+  'Explore cross-domain transfer learning between healthcare and education data for robustness.',
 ]
 
-const ResearchGapScreen = ({ onBack }) => (
-  <section className="screen-panel gap-screen">
-    <div className="page-header">
-      <div className="page-breadcrumb">
-        <button className="breadcrumb-btn" onClick={onBack}>
-          <ChevronLeftIcon />
-          <span>Compare Papers</span>
-        </button>
-      </div>
-      <h2 className="page-title">Research Gap Analysis</h2>
-      <p className="page-subtitle">
-        Gaps identified across the three compared papers, with suggested directions for future work.
-      </p>
-    </div>
+const GapCardIcon = ({ type }) => {
+  if (type === 'chart') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 19V5M4 19h16M8 15l3-4 3 3 4-6" />
+      </svg>
+    )
+  }
+  if (type === 'spark') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4" />
+        <path d="M12 8v8M8 12h8" />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3l7 3v6c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6z" />
+    </svg>
+  )
+}
 
-    <div className="gap-cards">
-      {RESEARCH_GAPS.map((gap, index) => (
-        <article className="gap-card" key={gap.title}>
-          <span className="gap-number">0{index + 1}</span>
-          <h3>{gap.title}</h3>
-          <p>{gap.description}</p>
-          <span className="gap-tag">{gap.tag}</span>
-        </article>
-      ))}
-    </div>
+const ResearchGapScreen = ({ onBack }) => {
+  const [paper1, setPaper1] = useState(GAP_PAPERS[0])
+  const [paper2, setPaper2] = useState(GAP_PAPERS[1])
+  const [score, setScore] = useState(82)
+  const [analyzed, setAnalyzed] = useState(false)
 
-    <div className="gap-directions-panel">
-      <div className="gap-directions-head">
-        <TargetLargeIcon />
-        <div>
-          <h2>Suggested Research Directions</h2>
-          <p>Practical next steps that address the gaps above.</p>
+  const findResearchGap = () => {
+    const index1 = GAP_PAPERS.indexOf(paper1)
+    const index2 = GAP_PAPERS.indexOf(paper2)
+    setScore(76 + ((index1 * 3 + index2 * 5) % 11))
+    setAnalyzed(true)
+  }
+
+  return (
+    <section className="screen-panel gap-screen">
+      <div className="page-header">
+        <div className="page-breadcrumb">
+          <button className="breadcrumb-btn" onClick={onBack}>
+            <ChevronLeftIcon />
+            <span>Compare Papers</span>
+          </button>
         </div>
+        <h2 className="page-title">Research Gap</h2>
+        <p className="page-subtitle">Identify gaps and future research opportunities</p>
       </div>
-      <ol className="gap-directions-list">
-        {RESEARCH_DIRECTIONS.map((direction) => (
-          <li key={direction}>{direction}</li>
+
+      {/* Select papers to analyze */}
+      <div className="gap-analyze-card">
+        <h3 className="gap-analyze-head">
+          <SparklesIcon /> Select Papers to Analyze
+        </h3>
+        <div className="gap-analyze-row">
+          <div className="gap-select">
+            <label htmlFor="gapPaper1">Paper 1</label>
+            <select id="gapPaper1" value={paper1} onChange={(event) => setPaper1(event.target.value)}>
+              {GAP_PAPERS.map((paper) => (
+                <option key={paper}>{paper}</option>
+              ))}
+            </select>
+          </div>
+          <div className="gap-select">
+            <label htmlFor="gapPaper2">Paper 2</label>
+            <select id="gapPaper2" value={paper2} onChange={(event) => setPaper2(event.target.value)}>
+              {GAP_PAPERS.map((paper) => (
+                <option key={paper}>{paper}</option>
+              ))}
+            </select>
+          </div>
+          <button type="button" className="gap-find-btn" onClick={findResearchGap}>
+            <SparklesIcon /> Find Research Gap
+          </button>
+        </div>
+        {analyzed && (
+          <p className="gap-analysis-note">
+            Analysis complete — gaps recalculated for the selected papers.
+          </p>
+        )}
+      </div>
+
+      {/* Identified gaps */}
+      <div className="identified-grid">
+        {IDENTIFIED_GAPS.map((gap) => (
+          <article className={`identified-card ${gap.tone}`} key={gap.title}>
+            <div className="identified-top">
+              <span className="identified-icon"><GapCardIcon type={gap.icon} /></span>
+              {gap.badge && <span className="identified-badge severity">{gap.badge}</span>}
+            </div>
+            <h3>{gap.title}</h3>
+            <p className="identified-sub">{gap.sub}</p>
+            <div className="identified-tags">
+              {gap.pill && <span className={`tag-pill ${gap.pill.cls}`}>{gap.pill.text}</span>}
+              {gap.label && <span className="identified-label">{gap.label}</span>}
+              {!gap.pill && <span className={`identified-value ${gap.tone}`}>{gap.value}</span>}
+            </div>
+            <div className="identified-bar">
+              <span className={`bar-${gap.tone}`} style={{ width: `${gap.bar}%` }} />
+            </div>
+          </article>
         ))}
-      </ol>
-    </div>
-  </section>
-)
+      </div>
+
+      {/* Directions + score */}
+      <div className="gap-bottom">
+        <section className="dash-card gap-directions-card">
+          <h3 className="gap-directions-head2">
+            <SparklesIcon /> Future Research Directions
+          </h3>
+          <ul className="gap-directions-list2">
+            {FUTURE_DIRECTIONS.map((direction) => (
+              <li key={direction}>{direction}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="dash-card gap-score-card">
+          <h3 className="gap-score-title">Gap Score</h3>
+          <div className="gap-score-donut" style={{ '--score': `${score}%` }}>
+            <div className="gap-score-inner">{score}%</div>
+          </div>
+          <p className="gap-score-label">Overall Gap Score</p>
+          <p className="gap-score-note">Strong opportunity for novel research</p>
+        </section>
+      </div>
+    </section>
+  )
+}
 
 // ---------- Screen: Dashboard ----------
 const ACTIVITY_DATA = {
