@@ -1061,6 +1061,305 @@ input {
   font-weight: 700;
 }
 
+/* ---------- Research Gap screen ---------- */
+.gap-screen {
+  gap: 22px;
+}
+
+.gap-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gap-card-title svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* Select papers to analyze */
+.gap-select-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: end;
+}
+
+.gap-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.gap-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gap-field select {
+  appearance: none;
+  padding: 12px 40px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f6f7fc
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2315183a' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.gap-field select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.gap-find-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.gap-find-btn:hover {
+  background-color: var(--primary-dark);
+}
+
+.gap-find-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Identified gap cards */
+.gap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.gap-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gap-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.gap-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gap-item h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gap-item-desc {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.gap-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gap-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gap-bar {
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background-color: #e6e7f2;
+  overflow: hidden;
+}
+
+.gap-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.6s ease;
+}
+
+.gap-item.is-orange .gap-item-icon,
+.gap-item.is-orange .gap-meta {
+  color: #f08a24;
+}
+.gap-item.is-orange .gap-badge {
+  background-color: #fde5cc;
+  color: #b55a07;
+}
+.gap-item.is-orange .gap-bar span {
+  background-color: #f08a24;
+}
+
+.gap-item.is-blue .gap-item-icon,
+.gap-item.is-blue .gap-meta {
+  color: #2f6fe4;
+}
+.gap-item.is-blue .gap-badge {
+  background-color: #2f6fe4;
+  color: #ffffff;
+}
+.gap-item.is-blue .gap-bar span {
+  background-color: #2f6fe4;
+}
+
+.gap-item.is-violet .gap-item-icon,
+.gap-item.is-violet .gap-meta {
+  color: #6a3fd8;
+}
+.gap-item.is-violet .gap-badge {
+  background-color: #6a3fd8;
+  color: #ffffff;
+}
+.gap-item.is-violet .gap-bar span {
+  background-color: #6a3fd8;
+}
+
+/* Directions + gap score */
+.gap-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.gap-directions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.gap-directions li {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.gap-directions li::marker {
+  color: var(--primary);
+}
+
+.gap-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.gap-score-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gap-ring {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.gap-ring svg {
+  transform: rotate(-90deg);
+}
+
+.gap-ring circle {
+  transition: stroke-dashoffset 0.8s ease;
+}
+
+.gap-ring-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.gap-score-label {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gap-score-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* "View Research Gap" button on the Compare screen */
+.directions-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 10px;
+  background-color: var(--on-dark);
+  color: var(--primary-dark);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(2, 6, 23, 0.65);
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.directions-btn:hover {
+  background-color: #f5f3ff;
+  transform: translateY(-1px);
+}
+
 /* ---------- Empty states ---------- */
 .empty-state {
   display: flex;
@@ -1089,6 +1388,12 @@ input {
   .gap-analysis-inner {
     flex-direction: column;
     align-items: stretch;
+  }
+  .gap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gap-bottom {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1164,6 +1469,13 @@ input {
   }
   .gap-title {
     font-size: 24px;
+  }
+  .gap-select-row,
+  .gap-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gap-find-btn {
+    width: 100%;
   }
 }
 

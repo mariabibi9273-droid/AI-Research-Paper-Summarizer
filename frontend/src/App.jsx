@@ -55,6 +55,14 @@ const CompareIcon = ({ active }) => (
   </NavIcon>
 )
 
+const ResearchIcon = ({ active }) => (
+  <NavIcon active={active}>
+    <circle cx="10" cy="10" r="7" />
+    <circle cx="10" cy="10" r="2.6" />
+    <path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2" />
+  </NavIcon>
+)
+
 const RelatedIcon = ({ active }) => (
   <NavIcon active={active}>
     <path d="M6 2.5h5.5L15 6v11.5H6z" />
@@ -222,6 +230,7 @@ const NAV_ITEMS = [
   { key: 'upload', label: 'Upload Paper', Icon: UploadIcon },
   { key: 'summary', label: 'AI Summary', Icon: SparklesIcon },
   { key: 'compare', label: 'Compare Papers', Icon: CompareIcon },
+  { key: 'gap', label: 'Research Gap', Icon: ResearchIcon },
   { key: 'related', label: 'Related Papers', Icon: RelatedIcon },
   { key: 'citation', label: 'Citation Network', Icon: CitationIcon },
   { key: 'settings', label: 'Settings', Icon: SettingsIcon },
@@ -527,7 +536,7 @@ const COMPARE_PAPERS = [
   },
 ]
 
-const ComparePapersScreen = () => {
+const ComparePapersScreen = ({ onViewGap }) => {
   return (
     <section className="compare-screen">
       {/* Page hero */}
@@ -617,7 +626,242 @@ const ComparePapersScreen = () => {
               </li>
             </ul>
           </div>
+
+          <button className="directions-btn" onClick={onViewGap}>
+            View Research Gap <ArrowRightIcon />
+          </button>
         </div>
+      </div>
+    </section>
+  )
+}
+
+// ---------- Screen: Research Gap ----------
+// Content & logic ported from the standalone `research-gap-vite` project.
+const GAP_PAPERS = [
+  'Deep Learning for Healthcare',
+  'AI in Education',
+  'Federated Learning for Privacy',
+  'NLP for Legal Documents',
+  'Computer Vision in Agriculture',
+]
+
+const GAP_INITIAL_PAIR = { paper1: GAP_PAPERS[0], paper2: GAP_PAPERS[1] }
+
+const DEFAULT_GAP_RESULT = {
+  gaps: [
+    { title: 'Identified Gap 1', description: 'Limited Dataset Diversity', level: 78, label: '78% severity', tone: 'orange' },
+    { title: 'Identified Gap 2', description: 'Lack of Real-World Validation', level: 70, label: 'High', tone: 'blue' },
+    { title: 'Identified Gap 3', description: 'No Explainability Framework', level: 75, label: 'Critical', tone: 'violet' },
+  ],
+  directions: [
+    'Investigate diverse, multi-demographic datasets to improve generalizability across populations.',
+    'Conduct longitudinal studies to validate AI models in real-world healthcare and education settings.',
+    'Develop interpretable/explainable AI frameworks tailored to non-technical stakeholders.',
+    'Explore cross-domain transfer learning between healthcare and education data for robustness.',
+  ],
+  score: 82,
+}
+
+// Deterministic pseudo-analysis so the same pair of papers always gives the same gaps.
+const analyzeGap = (paper1, paper2) => {
+  if (paper1 === GAP_INITIAL_PAIR.paper1 && paper2 === GAP_INITIAL_PAIR.paper2) return DEFAULT_GAP_RESULT
+
+  const seed = [...(paper1 + paper2)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
+  const pick = (offset, min, max) => min + ((seed * (offset + 7)) % (max - min + 1))
+  const a = paper1.split(' ').slice(-1)[0]
+  const b = paper2.split(' ').slice(-1)[0]
+  const severity = pick(1, 60, 92)
+
+  return {
+    gaps: [
+      { title: 'Identified Gap 1', description: 'Limited Dataset Diversity', level: severity, label: `${severity}% severity`, tone: 'orange' },
+      { title: 'Identified Gap 2', description: 'Lack of Real-World Validation', level: pick(2, 55, 85), label: 'High', tone: 'blue' },
+      { title: 'Identified Gap 3', description: 'No Explainability Framework', level: pick(3, 65, 90), label: 'Critical', tone: 'violet' },
+    ],
+    directions: [
+      `Build larger, more diverse benchmark datasets shared between ${a} and ${b} research.`,
+      `Run long-term field studies to validate ${paper1.toLowerCase()} methods in real settings.`,
+      'Design explainable models that non-technical stakeholders can audit and trust.',
+      `Test cross-domain transfer learning between ${a} and ${b} data for robustness.`,
+    ],
+    score: pick(4, 65, 94),
+  }
+}
+
+// Icons for the gap cards (currentColor so they work on white cards).
+const LineIcon = ({ size = 22, children }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {children}
+  </svg>
+)
+
+const GAP_ICONS = {
+  orange: (
+    <>
+      <path d="M22 7 13.5 15.5 8.5 10.5 2 17" />
+      <path d="M16 7h6v6" />
+    </>
+  ),
+  blue: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M12 8v8M8.5 8.5l7 7M15.5 8.5l-7 7" />
+    </>
+  ),
+  violet: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18" />
+    </>
+  ),
+}
+
+const SparkleLineIcon = () => (
+  <LineIcon>
+    <path d="M12 3.5 13.6 8.4 18.5 10 13.6 11.6 12 16.5 10.4 11.6 5.5 10l4.9-1.6z" />
+    <path d="m18.5 16 .6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6z" />
+  </LineIcon>
+)
+
+const ResearchGapScreen = () => {
+  const [paper1, setPaper1] = useState(GAP_INITIAL_PAIR.paper1)
+  const [paper2, setPaper2] = useState(GAP_INITIAL_PAIR.paper2)
+  const [result, setResult] = useState(() => analyzeGap(GAP_INITIAL_PAIR.paper1, GAP_INITIAL_PAIR.paper2))
+  const [loading, setLoading] = useState(false)
+
+  const handleFindGap = () => {
+    setLoading(true)
+    window.setTimeout(() => {
+      setResult(analyzeGap(paper1, paper2))
+      setLoading(false)
+    }, 600)
+  }
+
+  const radius = 68
+  const circumference = 2 * Math.PI * radius
+  const offset = circumference - (result.score / 100) * circumference
+
+  return (
+    <section className="screen-panel gap-screen">
+      <div className="page-header">
+        <h2 className="page-title">Research Gap</h2>
+        <p className="page-subtitle">Identify gaps and future research opportunities</p>
+      </div>
+
+      {/* Select papers to analyze */}
+      <div className="dash-card gap-analyze-card">
+        <h3 className="gap-card-title">
+          <SparkleLineIcon /> Select Papers to Analyze
+        </h3>
+        <div className="gap-select-row">
+          <div className="gap-field">
+            <label htmlFor="gapPaper1">Paper 1</label>
+            <select id="gapPaper1" value={paper1} onChange={(event) => setPaper1(event.target.value)}>
+              {GAP_PAPERS.map((paper) => (
+                <option key={paper}>{paper}</option>
+              ))}
+            </select>
+          </div>
+          <div className="gap-field">
+            <label htmlFor="gapPaper2">Paper 2</label>
+            <select id="gapPaper2" value={paper2} onChange={(event) => setPaper2(event.target.value)}>
+              {GAP_PAPERS.map((paper) => (
+                <option key={paper}>{paper}</option>
+              ))}
+            </select>
+          </div>
+          <button type="button" className="gap-find-btn" onClick={handleFindGap} disabled={loading}>
+            <SparkleLineIcon /> {loading ? 'Analyzing...' : 'Find Research Gap'}
+          </button>
+        </div>
+      </div>
+
+      {/* Identified gaps */}
+      <div className="gap-grid" aria-live="polite">
+        {result.gaps.map((gap) => (
+          <article className={`dash-card gap-item is-${gap.tone}`} key={gap.title}>
+            <div className="gap-item-head">
+              <span className="gap-item-icon">
+                <LineIcon size={26}>{GAP_ICONS[gap.tone]}</LineIcon>
+              </span>
+              {gap.tone === 'orange' && <span className="gap-badge">{gap.label}</span>}
+            </div>
+            <h3>{gap.title}</h3>
+            <p className="gap-item-desc">{gap.description}</p>
+            <div className="gap-meta">
+              {gap.tone === 'orange' ? (
+                <span>{gap.level}%</span>
+              ) : (
+                <>
+                  <span className="gap-badge">{gap.label}</span>
+                  {gap.tone === 'blue' && <span>Gap</span>}
+                </>
+              )}
+            </div>
+            <div
+              className="gap-bar"
+              role="progressbar"
+              aria-label={`${gap.description} severity`}
+              aria-valuenow={gap.level}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <span style={{ width: `${gap.level}%` }} />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Future directions + gap score */}
+      <div className="gap-bottom">
+        <section className="dash-card">
+          <h3 className="gap-card-title">
+            <SparkleLineIcon /> Future Research Directions
+          </h3>
+          <ul className="gap-directions">
+            {result.directions.map((direction) => (
+              <li key={direction}>{direction}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="dash-card gap-score">
+          <h3 className="gap-score-title">Gap Score</h3>
+          <div className="gap-ring" role="img" aria-label={`Overall gap score ${result.score} percent`}>
+            <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="80" cy="80" r={radius} fill="none" stroke="#e1e5fa" strokeWidth="16" />
+              <circle
+                cx="80"
+                cy="80"
+                r={radius}
+                fill="none"
+                stroke="#5a4fcf"
+                strokeWidth="16"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={offset}
+              />
+            </svg>
+            <span className="gap-ring-value">{result.score}%</span>
+          </div>
+          <p className="gap-score-label">Overall Gap Score</p>
+          <p className="gap-score-note">
+            {result.score >= 75
+              ? 'Strong opportunity for novel research'
+              : 'Moderate opportunity for novel research'}
+          </p>
+        </section>
       </div>
     </section>
   )
@@ -648,6 +892,7 @@ const DASHBOARD_STATS = [
 const QUICK_ACTIONS = [
   { key: 'upload', title: 'Upload Paper', subtitle: 'Add new research', tone: 'purple', Icon: UploadIcon },
   { key: 'compare', title: 'Compare Papers', subtitle: 'Find similarities', tone: 'green', Icon: CompareIcon },
+  { key: 'gap', title: 'Find Research Gap', subtitle: 'Discover gaps', tone: 'purple', Icon: ResearchIcon },
   { key: 'summary', title: 'Get AI Summary', subtitle: 'Summarize instantly', tone: 'purple', Icon: SparklesIcon },
 ]
 
@@ -839,6 +1084,9 @@ const DashboardScreen = ({ onNavigate, userName }) => {
         <section className="dash-card insights-card">
           <div className="dash-card-head">
             <h2 className="dash-card-title"><span className="insight-bulb">💡</span> Research Insights</h2>
+            <button type="button" className="dash-link" onClick={() => onNavigate('gap')}>
+              View Insights <ArrowRightIcon />
+            </button>
           </div>
           <div className="insights-body">
             <div className="insight-donut">
@@ -1350,7 +1598,8 @@ export default function App() {
             <DashboardScreen onNavigate={handleNavSelect} userName={profile.name.trim().split(/\s+/)[0]} />
           )}
           {activeNav === 'summary' && <SummaryScreen />}
-          {activeNav === 'compare' && <ComparePapersScreen />}
+          {activeNav === 'compare' && <ComparePapersScreen onViewGap={() => handleNavSelect('gap')} />}
+          {activeNav === 'gap' && <ResearchGapScreen />}
           {activeNav === 'related' && <RelatedPapersScreen />}
           {activeNav === 'citation' && <RelatedPapersScreen />}
           {activeNav === 'profile' && (
