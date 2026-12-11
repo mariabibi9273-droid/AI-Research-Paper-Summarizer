@@ -383,6 +383,29 @@ body { font-family: 'Roboto', 'Segoe UI', Arial, sans-serif; }
   outline-offset: 2px;
 }
 
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 24px;
+  color: #3a3d4d;
+  cursor: pointer;
+}
+
+.agree a {
+  color: #4a3aa8;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.formError {
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #c0392b;
+}
+
 .forgot {
   font-size: 24px;
   font-weight: 500;
@@ -578,6 +601,15 @@ body { font-family: 'Roboto', 'Segoe UI', Arial, sans-serif; }
   .remember,
   .forgot {
     font-size: 15px;
+  }
+
+  .agree {
+    gap: 10px;
+    font-size: 15px;
+  }
+
+  .formError {
+    font-size: 13px;
   }
 
   .checkbox {

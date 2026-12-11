@@ -55,14 +55,6 @@ const CompareIcon = ({ active }) => (
   </NavIcon>
 )
 
-const ResearchIcon = ({ active }) => (
-  <NavIcon active={active}>
-    <circle cx="10" cy="10" r="7" />
-    <circle cx="10" cy="10" r="2.6" />
-    <path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2" />
-  </NavIcon>
-)
-
 const RelatedIcon = ({ active }) => (
   <NavIcon active={active}>
     <path d="M6 2.5h5.5L15 6v11.5H6z" />
@@ -230,7 +222,6 @@ const NAV_ITEMS = [
   { key: 'upload', label: 'Upload Paper', Icon: UploadIcon },
   { key: 'summary', label: 'AI Summary', Icon: SparklesIcon },
   { key: 'compare', label: 'Compare Papers', Icon: CompareIcon },
-  { key: 'gap', label: 'Research Gap', Icon: ResearchIcon },
   { key: 'related', label: 'Related Papers', Icon: RelatedIcon },
   { key: 'citation', label: 'Citation Network', Icon: CitationIcon },
   { key: 'settings', label: 'Settings', Icon: SettingsIcon },
@@ -536,7 +527,7 @@ const COMPARE_PAPERS = [
   },
 ]
 
-const ComparePapersScreen = ({ onViewGap }) => {
+const ComparePapersScreen = () => {
   return (
     <section className="compare-screen">
       {/* Page hero */}
@@ -626,86 +617,11 @@ const ComparePapersScreen = ({ onViewGap }) => {
               </li>
             </ul>
           </div>
-
-          <button className="directions-btn" onClick={onViewGap}>
-            View Suggested Directions <ArrowRightIcon />
-          </button>
         </div>
       </div>
     </section>
   )
 }
-
-// ---------- Screen: Research Gap ----------
-const RESEARCH_GAPS = [
-  {
-    title: 'Limited validated datasets',
-    description:
-      'All three studies rely on proprietary or small-scale data, which limits how well the results generalise to real clinical settings.',
-    tag: 'Data & Validation',
-  },
-  {
-    title: 'Real-time inference is not optimized',
-    description:
-      'Only one paper explores real-time performance. Scalability and latency are inconsistent across the compared approaches.',
-    tag: 'Performance',
-  },
-  {
-    title: 'Explainability is still missing',
-    description:
-      'Current models lack interpretability, which makes clinical adoption and regulatory approval difficult.',
-    tag: 'Trust & Adoption',
-  },
-]
-
-const RESEARCH_DIRECTIONS = [
-  'Build a shared, clinically validated benchmark dataset across institutions.',
-  'Optimize hybrid architectures for low-latency, real-time inference at scale.',
-  'Add explainability layers (attention maps, SHAP) to support clinical adoption.',
-]
-
-const ResearchGapScreen = ({ onBack }) => (
-  <section className="screen-panel gap-screen">
-    <div className="page-header">
-      <div className="page-breadcrumb">
-        <button className="breadcrumb-btn" onClick={onBack}>
-          <ChevronLeftIcon />
-          <span>Compare Papers</span>
-        </button>
-      </div>
-      <h2 className="page-title">Research Gap Analysis</h2>
-      <p className="page-subtitle">
-        Gaps identified across the three compared papers, with suggested directions for future work.
-      </p>
-    </div>
-
-    <div className="gap-cards">
-      {RESEARCH_GAPS.map((gap, index) => (
-        <article className="gap-card" key={gap.title}>
-          <span className="gap-number">0{index + 1}</span>
-          <h3>{gap.title}</h3>
-          <p>{gap.description}</p>
-          <span className="gap-tag">{gap.tag}</span>
-        </article>
-      ))}
-    </div>
-
-    <div className="gap-directions-panel">
-      <div className="gap-directions-head">
-        <TargetLargeIcon />
-        <div>
-          <h2>Suggested Research Directions</h2>
-          <p>Practical next steps that address the gaps above.</p>
-        </div>
-      </div>
-      <ol className="gap-directions-list">
-        {RESEARCH_DIRECTIONS.map((direction) => (
-          <li key={direction}>{direction}</li>
-        ))}
-      </ol>
-    </div>
-  </section>
-)
 
 // ---------- Screen: Dashboard ----------
 const ACTIVITY_DATA = {
@@ -732,7 +648,6 @@ const DASHBOARD_STATS = [
 const QUICK_ACTIONS = [
   { key: 'upload', title: 'Upload Paper', subtitle: 'Add new research', tone: 'purple', Icon: UploadIcon },
   { key: 'compare', title: 'Compare Papers', subtitle: 'Find similarities', tone: 'green', Icon: CompareIcon },
-  { key: 'gap', title: 'Find Research Gap', subtitle: 'Discover gaps', tone: 'purple', Icon: ResearchIcon },
   { key: 'summary', title: 'Get AI Summary', subtitle: 'Summarize instantly', tone: 'purple', Icon: SparklesIcon },
 ]
 
@@ -924,9 +839,6 @@ const DashboardScreen = ({ onNavigate, userName }) => {
         <section className="dash-card insights-card">
           <div className="dash-card-head">
             <h2 className="dash-card-title"><span className="insight-bulb">💡</span> Research Insights</h2>
-            <button type="button" className="dash-link" onClick={() => onNavigate('gap')}>
-              View Insights <ArrowRightIcon />
-            </button>
           </div>
           <div className="insights-body">
             <div className="insight-donut">
@@ -1438,8 +1350,7 @@ export default function App() {
             <DashboardScreen onNavigate={handleNavSelect} userName={profile.name.trim().split(/\s+/)[0]} />
           )}
           {activeNav === 'summary' && <SummaryScreen />}
-          {activeNav === 'compare' && <ComparePapersScreen onViewGap={() => handleNavSelect('gap')} />}
-          {activeNav === 'gap' && <ResearchGapScreen onBack={() => handleNavSelect('compare')} />}
+          {activeNav === 'compare' && <ComparePapersScreen />}
           {activeNav === 'related' && <RelatedPapersScreen />}
           {activeNav === 'citation' && <RelatedPapersScreen />}
           {activeNav === 'profile' && (
