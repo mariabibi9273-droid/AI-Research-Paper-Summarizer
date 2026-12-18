@@ -1,0 +1,39 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "db:check": "node scripts/check-db.js",
+    "test:auth": "node scripts/test-auth.js",
+    "test:papers": "node scripts/test-papers.js",
+    "test:summary": "node scripts/test-summary.js",
+    "test:gap": "node scripts/test-gap.js",
+    "test:compare": "node scripts/test-compare.js",
+    "test:citations": "node scripts/test-citations.js",
+    "test:contact": "node scripts/test-contact.js",
+    "test:dashboard": "node scripts/test-dashboard.js",
+    "test:hardening": "node scripts/test-hardening.js",
+    "sample:pdf": "node scripts/make-sample-pdf.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

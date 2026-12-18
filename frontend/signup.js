@@ -1,3 +1,5 @@
+import { api, saveSession } from './src/lib/api.js';
+
 const passwordInput = document.getElementById('password');
 const togglePassword = document.getElementById('togglePassword');
 const eyeOpen = document.getElementById('eyeOpen');
@@ -10,6 +12,7 @@ const eyeClosed2 = document.getElementById('eyeClosed2');
 
 const signupForm = document.getElementById('signupForm');
 const formError = document.getElementById('formError');
+const submitButton = signupForm.querySelector('button[type="submit"]');
 
 const makeToggle = (input, toggleButton, eyeShow, eyeHide) => {
   toggleButton.addEventListener('click', () => {
@@ -24,23 +27,23 @@ const makeToggle = (input, toggleButton, eyeShow, eyeHide) => {
 makeToggle(passwordInput, togglePassword, eyeOpen, eyeClosed);
 makeToggle(confirmPasswordInput, toggleConfirmPassword, eyeOpen2, eyeClosed2);
 
-signupForm.addEventListener('submit', (event) => {
+const showError = (message) => {
+  formError.textContent = message;
+  formError.hidden = false;
+};
+
+signupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
-  const fullname = document.getElementById('fullname').value.trim();
+  const name = document.getElementById('fullname').value.trim();
   const email = document.getElementById('email').value.trim();
   const password = passwordInput.value;
   const confirmPassword = confirmPasswordInput.value;
   const agreed = document.getElementById('agreeBox').checked;
 
-  const showError = (message) => {
-    formError.textContent = message;
-    formError.hidden = false;
-  };
-
   formError.hidden = true;
 
-  if (!fullname || !email) {
+  if (!name || !email) {
     showError('Please enter your full name and email address.');
     return;
   }
@@ -57,8 +60,19 @@ signupForm.addEventListener('submit', (event) => {
     return;
   }
 
-  // Save the account locally (no backend) and sign the user in.
-  localStorage.setItem('litlens-auth', '1');
-  localStorage.setItem('litlens-user', JSON.stringify({ name: fullname, email }));
-  window.location.href = 'index.html';
+  submitButton.disabled = true;
+  submitButton.textContent = 'Creating account…';
+
+  try {
+    const session = await api('/api/auth/signup', {
+      method: 'POST',
+      body: { name, email, password },
+    });
+    saveSession(session);
+    window.location.href = 'index.html';
+  } catch (error) {
+    showError(error.message);
+    submitButton.disabled = false;
+    submitButton.textContent = 'Create Account';
+  }
 });

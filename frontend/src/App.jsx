@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import logo from '../images/litlens-logo.png'
 import './index.css'
+import {
+  api,
+  clearSession,
+  downloadPaper,
+  getStoredUser,
+  isLoggedIn,
+  redirectToLogin,
+  saveSession,
+  uploadPaper,
+} from './lib/api.js'
 
 // ---------- Inline SVG icons ----------
 const NavIcon = ({ active, children }) => (
@@ -263,432 +273,1279 @@ const Card = ({ title, Icon, iconBg, children }) => (
   </section>
 )
 
-const PaperCard = ({ title, authors, tags, onView }) => (
-  <article className="paper-card">
-    <div className="paper-content">
-      <h4 className="paper-title">{title}</h4>
-      <p className="paper-meta">{authors}</p>
-      <div className="paper-tags">
-        {tags.map((tag, i) => (
-          <span key={i} className="paper-tag">{tag}</span>
-        ))}
-      </div>
-    </div>
-    <button className="view-paper-btn" onClick={onView}>
-      View Paper <ExternalLinkIcon />
-    </button>
-  </article>
-)
-
-// ---------- Citation node ----------
-const CitationNode = ({ label, cx, cy, r, isCentral }) => (
-  <g className="citation-node-group">
-    <line
-      x1={cx}
-      y1={cy}
-      x2={250}
-      y2={250}
-      stroke="#5a4fcf"
-      strokeWidth="1.5"
-      opacity="0.5"
-    />
-    <circle
-      cx={cx}
-      cy={cy}
-      r={r}
-      fill={isCentral ? '#5a4fcf' : '#ffffff'}
-      stroke={isCentral ? '#7a6ee6' : '#cbd5e1'}
-      strokeWidth={isCentral ? 3 : 2}
-    />
-    <text
-      x={cx}
-      y={cy}
-      textAnchor="middle"
-      dominantBaseline="middle"
-      fill={isCentral ? '#ffffff' : '#0f172a'}
-      fontSize={isCentral ? 13 : 8.5}
-      fontWeight={isCentral ? 700 : 600}
-      pointerEvents="none"
-    >
-      {label}
-    </text>
-  </g>
-)
-
 // ---------- Screen: AI Summary ----------
-const SummaryScreen = () => (
-  <section className="screen-panel">
-    <div className="page-header">
-      <div className="page-breadcrumb">
-        <button className="breadcrumb-btn">
-          <ChevronLeftIcon />
-          <span>AI Summary</span>
-        </button>
-      </div>
-      <h2 className="page-title">Deep Learning for Healthcare Analytics: A Transformer-Based Approach</h2>
-      <p className="page-subtitle">
-        Authors: Zhang et al. (2024) • Published in IEEE Healthcare Informatics • 12 pages
-      </p>
-    </div>
+const SUMMARY_SECTIONS = [
+  { key: 'problem', title: 'Problem', Icon: WarningIcon, iconBg: '#fef3c7' },
+  { key: 'methodology', title: 'Methodology', Icon: BrainIcon, iconBg: '#e9d5ff' },
+  { key: 'objectives', title: 'Objectives', Icon: TargetIcon, iconBg: '#e9d5ff' },
+  { key: 'results', title: 'Results', Icon: ResultsIcon, iconBg: '#e9d5ff' },
+]
 
-    <div className="cards-grid">
-      <div className="card-column">
-        <Card title="Problem" Icon={WarningIcon} iconBg="#fef3c7">
-          <li>Scaling AI models in healthcare is computationally expensive and slow</li>
-          <li>Current methods lack efficiency for real-time clinical analysis</li>
-        </Card>
-        <Card title="Methodology" Icon={BrainIcon} iconBg="#e9d5ff">
-          <li>Proposed transformer architecture with attention optimization layers</li>
-          <li>Trained on 50k anonymized clinical records using federated learning</li>
-          <li>Optimized using model pruning and quantization techniques</li>
-        </Card>
-      </div>
+const SUMMARY_PATTERNS = [
+  ['problem', /\b(problem|challeng|issue|lack|limited|difficult|expensive|inefficien|gap|risk|scarc|struggl|limitation|concern|burden)/i],
+  ['objectives', /\b(aim|objective|goal|purpose|focus|this paper|this study|this work|we investigate|we explore|we propose|intend|seek to)/i],
+  ['methodology', /\b(propos|present|method|approach|train|model|architect|algorithm|framework|technique|dataset|network|utiliz|employ|design|combin|evaluat)/i],
+  ['results', /\b(result|achiev|accuracy|outperform|improv|reduc|demonstrat|performance|reveal|auc|recall|f1|increase|faster|better|effective|show)/i],
+]
 
-      <div className="card-column">
-        <Card title="Objectives" Icon={TargetIcon} iconBg="#e9d5ff">
-          <li>Develop a more efficient transformer-based model for healthcare data</li>
-          <li>Reduce model latency while maintaining high diagnostic accuracy</li>
-        </Card>
-        <Card title="Results" Icon={ResultsIcon} iconBg="#e9d5ff">
-          <li>Achieved 94% accuracy on diagnosis prediction task</li>
-          <li>42% faster inference time vs baseline models</li>
-          <li>Reduced computational cost by 38%</li>
-        </Card>
-      </div>
-    </div>
+// Splits the plain-text AI summary into sentences so the four overview cards
+// can show real content from the summary instead of hardcoded bullets.
+const classifySummarySentences = (text) => {
+  const groups = { problem: [], methodology: [], objectives: [], results: [] }
+  const sentences = String(text || '').replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+/g) || []
+  for (const raw of sentences) {
+    const sentence = raw.trim()
+    if (!sentence) continue
+    const hit = SUMMARY_PATTERNS.find(([, pattern]) => pattern.test(sentence))
+    if (hit && groups[hit[0]].length < 3) groups[hit[0]].push(sentence)
+  }
+  return groups
+}
 
-    <div className="ai-summary">
-      <div className="ai-header">
-        <SparklesIcon active />
-        <h3 className="ai-title">AI Summary</h3>
-        <span className="ai-badge">Generated • Just now</span>
-      </div>
-      <p className="ai-text">
-        This paper introduces a transformer-based model optimized for healthcare analytics, addressing
-        computational inefficiency in existing clinical AI systems. The approach leverages federated learning
-        and model compression to improve speed and accuracy, showing strong promise for real-world healthcare
-        applications while highlighting the need for further testing on diverse patient datasets.
-      </p>
-      <button className="save-btn">
-        <BookmarkIcon /> Save to Library
-      </button>
-    </div>
-  </section>
-)
+const summaryProviderLabel = (provider) => {
+  if (provider === 'gemini') return 'Generated by Gemini AI'
+  if (provider === 'extractive') return 'Generated offline'
+  if (provider === 'cached') return 'Saved summary'
+  return 'Generated'
+}
 
-// ---------- Screen: Related Papers & Citation Network ----------
-const RelatedPapersScreen = () => {
-  const papers = [
-    {
-      title: 'Deep Learning for Healthcare Analytics',
-      authors: 'Smith, J., Patel, R., & Lee, K. • 2024 • Nature Medicine',
-      tags: ['Healthcare AI', 'Deep Learning', 'Diagnostics'],
-    },
-    {
-      title: 'AI Applications in Medical Diagnosis',
-      authors: 'Chen, L., Kumar, A., & Zhao, Y. • 2023 • IEEE Transactions',
-      tags: ['Medical Imaging', 'AI Detection', 'Classification'],
-    },
-    {
-      title: 'Machine Learning for Disease Prediction',
-      authors: 'Brown, T., Garcia, M. • 2023 • Springer Health',
-      tags: ['Predictive Modeling', 'Risk Assessment'],
-    },
-    {
-      title: 'Transformer Models in Biomedical NLP',
-      authors: 'Williams, R., & Kim, H. • 2022 • ACL Conference',
-      tags: ['NLP', 'Biomedical', 'Transformers'],
-    },
-  ]
+const SummaryScreen = ({ onNavigate, initialPaperId = null }) => {
+  const [papers, setPapers] = useState([])
+  const [papersLoading, setPapersLoading] = useState(true)
+  const [papersError, setPapersError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [selectedId, setSelectedId] = useState(null)
+  const [paper, setPaper] = useState(null)
+  const [summary, setSummary] = useState('')
+  const [provider, setProvider] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [summaryError, setSummaryError] = useState('')
+  const [favoriteBusy, setFavoriteBusy] = useState(false)
+  const [actionNote, setActionNote] = useState('')
+  const requestRef = useRef(0)
+
+  useEffect(() => {
+    let cancelled = false
+    setPapersLoading(true)
+    setPapersError('')
+    api('/api/papers?limit=100&sort=newest')
+      .then((data) => {
+        if (cancelled) return
+        const list = data?.papers || []
+        setPapers(list)
+        setSelectedId((current) => {
+          if (current && list.some((item) => item.id === current)) {
+            return initialPaperId && list.some((item) => item.id === initialPaperId)
+              ? initialPaperId
+              : current
+          }
+          if (initialPaperId && list.some((item) => item.id === initialPaperId)) {
+            return initialPaperId
+          }
+          return list[0]?.id ?? null
+        })
+      })
+      .catch((err) => {
+        if (!cancelled) setPapersError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setPapersLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [reloadToken])
+
+  const loadSummary = async (paperId, refresh = false) => {
+    if (!paperId) return
+    const seq = ++requestRef.current
+    setLoading(true)
+    setSummaryError('')
+    setActionNote('')
+    try {
+      const data = await api(
+        `/api/papers/${paperId}/summary${refresh ? '?refresh=true' : ''}`,
+        { method: 'POST' },
+      )
+      if (seq !== requestRef.current) return
+      setPaper(data?.paper || null)
+      setSummary(data?.paper?.summary || '')
+      setProvider(data?.provider || '')
+    } catch (err) {
+      if (seq !== requestRef.current) return
+      if (err.status !== 401) setSummaryError(err.message)
+    } finally {
+      if (seq === requestRef.current) setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!selectedId) return
+    setSummary('')
+    setProvider('')
+    setPaper((current) => (current?.id === selectedId ? current : null))
+    loadSummary(selectedId, false)
+  }, [selectedId])
+
+  const toggleFavorite = async () => {
+    if (!paper || favoriteBusy) return
+    setFavoriteBusy(true)
+    setActionNote('')
+    try {
+      const data = await api(`/api/papers/${paper.id}/favorite`, {
+        method: 'PATCH',
+        body: { favorite: !paper.isFavorite },
+      })
+      const isFavorite = Boolean(data?.paper?.isFavorite)
+      setPaper((current) => (current ? { ...current, isFavorite } : current))
+      setPapers((list) =>
+        list.map((item) => (item.id === paper.id ? { ...item, isFavorite } : item)),
+      )
+      setActionNote(isFavorite ? 'Added to favorites.' : 'Removed from favorites.')
+    } catch (err) {
+      setActionNote(err.message)
+    } finally {
+      setFavoriteBusy(false)
+    }
+  }
+
+  const sections = classifySummarySentences(summary)
+  const paperMeta = paper
+    ? [paper.authors, paper.year, paper.venue].filter(Boolean).join(' • ') || paper.fileName || ''
+    : ''
+  const hasPapers = papers.length > 0
 
   return (
     <section className="screen-panel">
-      <div className="panel-header">
+      <div className="page-header">
         <div className="page-breadcrumb">
-          <button className="breadcrumb-btn">
+          <button type="button" className="breadcrumb-btn" onClick={() => onNavigate?.('dashboard')}>
             <ChevronLeftIcon />
             <span>AI Summary</span>
           </button>
         </div>
-        <h2 className="panel-title">Related Papers & Citation Network</h2>
-        <p className="panel-subtitle">
-          Explore papers related to your research and their citation connections.
+        <h2 className="page-title">{paper?.title || 'AI Summary'}</h2>
+        <p className="page-subtitle">
+          {paperMeta ||
+            (papersLoading ? 'Loading your papers...' : 'Select a paper to generate its summary')}
         </p>
       </div>
 
-      <div className="network-grid">
-        <div className="card-column">
+      {papersError && (
+        <div className="dash-card summary-state" role="alert">
+          <p className="summary-state-text">Could not load your papers: {papersError}</p>
+          <button type="button" className="gap-find-btn" onClick={() => setReloadToken((value) => value + 1)}>
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {!papersError && papersLoading && (
+        <div className="ai-summary">
+          <div className="ai-header">
+            <SparklesIcon active />
+            <h3 className="ai-title">AI Summary</h3>
+            <span className="ai-badge">Loading…</span>
+          </div>
+          <p className="ai-text">Loading your papers...</p>
+        </div>
+      )}
+
+      {!papersError && !papersLoading && !hasPapers && (
+        <div className="dash-card summary-state">
+          <p className="summary-state-text">
+            No papers yet. Upload a PDF first, then come back to see its AI summary here.
+          </p>
+          <button type="button" className="gap-find-btn" onClick={() => onNavigate?.('upload')}>
+            Upload Paper
+          </button>
+        </div>
+      )}
+
+      {!papersError && !papersLoading && hasPapers && (
+        <>
+          <div className="dash-card summary-picker">
+            <div className="gap-field summary-picker-field">
+              <label htmlFor="summaryPaper">Paper to summarize</label>
+              <select
+                id="summaryPaper"
+                value={selectedId ?? ''}
+                onChange={(event) => setSelectedId(Number(event.target.value))}
+              >
+                {papers.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              className="gap-find-btn summary-regenerate"
+              onClick={() => loadSummary(selectedId, true)}
+              disabled={loading || !selectedId}
+            >
+              <SparklesIcon active /> {loading ? 'Generating...' : 'Regenerate'}
+            </button>
+          </div>
+
+          {summaryError && (
+            <div className="dash-card summary-state" role="alert">
+              <p className="summary-state-text">Could not generate summary: {summaryError}</p>
+              <button type="button" className="gap-find-btn" onClick={() => loadSummary(selectedId, false)}>
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {!summaryError && loading && !summary && (
+            <div className="ai-summary">
+              <div className="ai-header">
+                <SparklesIcon active />
+                <h3 className="ai-title">AI Summary</h3>
+                <span className="ai-badge">Generating…</span>
+              </div>
+              <p className="ai-text">Reading the paper and generating a summary...</p>
+            </div>
+          )}
+
+          {!summaryError && summary && (
+            <>
+              <div className="cards-grid">
+                <div className="card-column">
+                  {SUMMARY_SECTIONS.slice(0, 2).map(({ key, title, Icon, iconBg }) => (
+                    <Card key={key} title={title} Icon={Icon} iconBg={iconBg}>
+                      {(sections[key].length
+                        ? sections[key]
+                        : ['Not clearly stated in the generated summary.']
+                      ).map((point, index) => (
+                        <li key={index}>{point}</li>
+                      ))}
+                    </Card>
+                  ))}
+                </div>
+                <div className="card-column">
+                  {SUMMARY_SECTIONS.slice(2).map(({ key, title, Icon, iconBg }) => (
+                    <Card key={key} title={title} Icon={Icon} iconBg={iconBg}>
+                      {(sections[key].length
+                        ? sections[key]
+                        : ['Not clearly stated in the generated summary.']
+                      ).map((point, index) => (
+                        <li key={index}>{point}</li>
+                      ))}
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              <div className="ai-summary">
+                <div className="ai-header">
+                  <SparklesIcon active />
+                  <h3 className="ai-title">AI Summary</h3>
+                  <span className="ai-badge">{loading ? 'Regenerating…' : summaryProviderLabel(provider)}</span>
+                </div>
+                <p className="ai-text">{summary}</p>
+                <button
+                  type="button"
+                  className="save-btn"
+                  onClick={toggleFavorite}
+                  disabled={favoriteBusy || !paper}
+                >
+                  <BookmarkIcon /> {paper?.isFavorite ? 'Saved to Favorites ✓' : 'Save to Favorites'}
+                </button>
+                {actionNote && <p className="ai-action-note">{actionNote}</p>}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+// ---------- Screen: Related Papers (real) & Citation Network (still mock) ----------
+const RelatedPapersScreen = ({ onNavigate, onOpenPaper }) => {
+  const [papers, setPapers] = useState([])
+  const [papersLoading, setPapersLoading] = useState(true)
+  const [papersError, setPapersError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [selectedId, setSelectedId] = useState(null)
+  const [related, setRelated] = useState([])
+  const [relatedLoading, setRelatedLoading] = useState(false)
+  const [relatedError, setRelatedError] = useState('')
+  const [relatedToken, setRelatedToken] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    setPapersLoading(true)
+    setPapersError('')
+    api('/api/papers?limit=100&sort=newest')
+      .then((data) => {
+        if (cancelled) return
+        const list = data?.papers || []
+        setPapers(list)
+        setSelectedId((current) => {
+          if (current && list.some((item) => item.id === current)) return current
+          return list[0]?.id ?? null
+        })
+      })
+      .catch((err) => {
+        if (!cancelled) setPapersError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setPapersLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [reloadToken])
+
+  useEffect(() => {
+    if (!selectedId) {
+      setRelated([])
+      return undefined
+    }
+    let cancelled = false
+    setRelatedLoading(true)
+    setRelatedError('')
+    api(`/api/papers/${selectedId}/related?limit=8`)
+      .then((data) => {
+        if (cancelled) return
+        setRelated(data?.related || [])
+      })
+      .catch((err) => {
+        if (cancelled || err.status === 401) return
+        setRelatedError(err.message)
+        setRelated([])
+      })
+      .finally(() => {
+        if (!cancelled) setRelatedLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [selectedId, relatedToken])
+
+  const selectedPaper = papers.find((paper) => paper.id === selectedId)
+  const optionLabel = (paper) => (paper.year ? `${paper.title} (${paper.year})` : paper.title)
+
+  return (
+    <section className="screen-panel related-screen">
+      <div className="panel-header">
+        <div className="page-breadcrumb">
+          <button
+            type="button"
+            className="breadcrumb-btn"
+            onClick={() => onNavigate?.('dashboard')}
+          >
+            <ChevronLeftIcon />
+            <span>Dashboard</span>
+          </button>
+        </div>
+        <h2 className="panel-title">Related Papers</h2>
+        <p className="panel-subtitle">
+          Discover papers in your library with similar topics and terminology.
+        </p>
+      </div>
+
+      {papersLoading && (
+        <div className="dash-card summary-state">
+          <p className="summary-state-text">Loading your papers...</p>
+        </div>
+      )}
+
+      {!papersLoading && papersError && (
+        <div className="dash-card summary-state" role="alert">
+          <p className="summary-state-text">Could not load your papers: {papersError}</p>
+          <button
+            type="button"
+            className="gap-find-btn"
+            onClick={() => setReloadToken((value) => value + 1)}
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {!papersLoading && !papersError && papers.length < 2 && (
+        <div className="dash-card summary-state">
+          <p className="summary-state-text">
+            Upload at least two papers to see related papers from your library.
+          </p>
+          <button
+            type="button"
+            className="gap-find-btn"
+            onClick={() => onNavigate?.('upload')}
+          >
+            Upload Paper
+          </button>
+        </div>
+      )}
+
+      {!papersLoading && !papersError && papers.length >= 2 && (
+        <>
+          <div className="dash-card related-picker">
+            <div className="gap-field">
+              <label htmlFor="relatedPaper">Find papers related to</label>
+              <select
+                id="relatedPaper"
+                value={selectedId ?? ''}
+                onChange={(event) => setSelectedId(Number(event.target.value))}
+              >
+                {papers.map((paper) => (
+                  <option key={paper.id} value={paper.id}>
+                    {optionLabel(paper)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="related-picker-note">
+              Ranked by TF-IDF cosine similarity using each paper&apos;s title and extracted text.
+            </p>
+          </div>
+
           <div className="panel related-papers-panel">
             <div className="panel-header">
-              <h3 className="panel-title">Related Papers</h3>
-              <span className="panel-count">4 papers found</span>
-            </div>
-            <div className="paper-list">
-              {papers.map((paper, i) => (
-                <PaperCard
-                  key={i}
-                  title={paper.title}
-                  authors={paper.authors}
-                  tags={paper.tags}
-                  onView={() => alert(`Opening: ${paper.title}`)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="card-column">
-          <div className="panel citation-network-panel">
-            <div className="panel-header">
-              <div className="panel-icon">
-                <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-                  <circle cx="13" cy="13" r="10" stroke="#5a4fcf" strokeWidth="1.6" />
-                  <circle cx="13" cy="13" r="5" stroke="#5a4fcf" strokeWidth="1.6" />
-                  <path d="M13 3v2M13 21v2M3 13h2M21 13h2" stroke="#5a4fcf" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
-              </div>
               <div>
-                <h3 className="panel-title">Citation Network</h3>
+                <h3 className="panel-title">Related Papers</h3>
                 <p className="panel-subtitle">
-                  Citation connections for: Deep Learning for Healthcare Analytics (2024)
+                  Similar to: {selectedPaper?.title || 'selected paper'}
                 </p>
               </div>
+              <span className="panel-count">
+                {relatedLoading ? 'Searching…' : `${related.length} found`}
+              </span>
             </div>
 
-            <div className="network-visualizer">
-              <svg width="100%" height="340" viewBox="0 0 500 500" className="network-svg">
-                <defs>
-                  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="8" result="coloredBlur" />
-                    <feMerge>
-                      <feMergeNode in="coloredBlur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-                <CitationNode label="Deep Learning" cx={250} cy={250} r={45} isCentral />
-                <CitationNode label="AI in Medicine" cx={383} cy={144} r={50} />
-                <CitationNode label="Healthcare Data ML" cx={416} cy={288} r={50} />
-                <CitationNode label="Clinical NLP Methods" cx={324} cy={403} r={50} />
-                <CitationNode label="Disease Prediction Models" cx={176} cy={403} r={50} />
-                <CitationNode label="Biomedical Transformers" cx={84} cy={288} r={50} />
-                <CitationNode label="Medical Imaging DL" cx={117} cy={144} r={50} />
-                <CitationNode label="Explainable AI Health" cx={250} cy={80} r={50} />
-              </svg>
-
-              <div className="network-stats">
-                <span className="stat-item">
-                  <span className="stat-dot related" /> Nodes: 7
-                </span>
-                <span className="stat-separator">•</span>
-                <span className="stat-item">
-                  <span className="stat-dot cited" /> Connections: 12
-                </span>
+            {relatedLoading && (
+              <div className="related-state">
+                <p className="gap-status-text">Finding related papers...</p>
               </div>
+            )}
 
-              <div className="network-legend">
-                <label className="legend-item">
-                  <input type="radio" name="legend" defaultChecked /> Related Paper
-                </label>
-                <label className="legend-item">
-                  <input type="radio" name="legend" /> Cited Work
-                </label>
+            {!relatedLoading && relatedError && (
+              <div className="related-state" role="alert">
+                <p className="gap-status-text">
+                  Could not load related papers: {relatedError}
+                </p>
+                <button
+                  type="button"
+                  className="gap-find-btn"
+                  onClick={() => setRelatedToken((value) => value + 1)}
+                >
+                  Try Again
+                </button>
               </div>
-            </div>
+            )}
+
+            {!relatedLoading && !relatedError && related.length === 0 && (
+              <div className="related-state">
+                <p className="gap-status-text">
+                  No related papers found in your library yet. Upload more papers on similar
+                  topics, or try selecting a different paper.
+                </p>
+              </div>
+            )}
+
+            {!relatedLoading && !relatedError && related.length > 0 && (
+              <div className="paper-list">
+                {related.map((paper) => (
+                  <article className="paper-card related-card" key={paper.id}>
+                    <div className="related-card-head">
+                      <h4 className="related-card-title">{paper.title}</h4>
+                      <span
+                        className="related-score"
+                        title="TF-IDF cosine similarity score"
+                      >
+                        {paper.score}% match
+                      </span>
+                    </div>
+                    <p className="related-meta">{paperMetaLine(paper)}</p>
+                    {paper.sharedKeywords?.length > 0 && (
+                      <div className="related-keywords">
+                        <span className="related-keywords-label">Shared keywords</span>
+                        <div className="paper-tags">
+                          {paper.sharedKeywords.map((keyword) => (
+                            <span className="paper-tag" key={keyword}>
+                              {keyword}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="related-card-actions">
+                      <button
+                        type="button"
+                        className="view-paper-btn"
+                        onClick={() => onOpenPaper?.(paper.id)}
+                      >
+                        Open AI Summary <ExternalLinkIcon />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+// ---------- Screen: Real Citation Network (OpenAlex) ----------
+const formatCitationCount = (value) => {
+  const count = Number(value);
+  return Number.isFinite(count) && count >= 0 ? count.toLocaleString('en-US') : '0'
+}
+
+const splitCitationLabel = (value, maxChars, maxLines) => {
+  const words = String(value || 'Untitled')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+  const lines = []
+  let current = ''
+  for (const word of words) {
+    const clipped = word.length > maxChars ? `${word.slice(0, maxChars - 1)}…` : word
+    const next = current ? `${current} ${clipped}` : clipped
+    if (next.length <= maxChars || !current) {
+      current = next
+    } else {
+      lines.push(current)
+      current = clipped
+      if (lines.length === maxLines) break
+    }
+  }
+  if (current && lines.length < maxLines) lines.push(current)
+  if (!lines.length) return ['Untitled']
+  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
+    const last = lines[maxLines - 1]
+    lines[maxLines - 1] = last.length >= maxChars ? `${last.slice(0, maxChars - 1)}…` : `${last}…`
+  }
+  return lines
+}
+
+const radialPositions = (count, startDeg, endDeg, radius = 170) => {
+  if (!count) return []
+  const angles =
+    count === 1
+      ? [(startDeg + endDeg) / 2]
+      : Array.from(
+          { length: count },
+          (_, index) => startDeg + ((endDeg - startDeg) * index) / (count - 1)
+        )
+  return angles.map((deg) => {
+    const rad = (deg * Math.PI) / 180
+    return { cx: 250 + radius * Math.cos(rad), cy: 250 + radius * Math.sin(rad) }
+  })
+}
+
+const RealCitationNode = ({ item, cx, cy, tone }) => {
+  const lines = splitCitationLabel(item.title, 10, 3)
+  const r = 34
+  return (
+    <g>
+      <title>{`${item.title}${item.year ? ` (${item.year})` : ''}`}</title>
+      <line
+        x1={cx}
+        y1={cy}
+        x2={250}
+        y2={250}
+        stroke={tone === 'reference' ? '#5a4fcf' : '#94a3b8'}
+        strokeWidth="1.5"
+        opacity="0.55"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        fill={tone === 'reference' ? '#ffffff' : '#f8fafc'}
+        stroke={tone === 'reference' ? '#5a4fcf' : '#94a3b8'}
+        strokeWidth="2"
+      />
+      <text
+        x={cx}
+        y={cy}
+        textAnchor="middle"
+        fill="#0f172a"
+        fontSize="7.5"
+        fontWeight="600"
+        pointerEvents="none"
+      >
+        {lines.map((line, index) => (
+          <tspan
+            key={index}
+            x={cx}
+            y={cy - ((lines.length - 1) * 4.6) + index * 9.2 + 2.6}
+          >
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  )
+}
+
+const CitationCard = ({ item }) => (
+  <article className="citation-card">
+    <div className="citation-card-head">
+      <h4 className="citation-card-title">{item.title}</h4>
+      <span className="citation-count-badge">{formatCitationCount(item.citedByCount)} cited</span>
+    </div>
+    <p className="citation-card-meta">
+      {[item.authors, item.year, item.venue].filter(Boolean).join(' • ') ||
+        'Author details not listed on OpenAlex'}
+    </p>
+    {item.openAlexUrl && (
+      <a
+        className="citation-link"
+        href={item.openAlexUrl}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Open on OpenAlex <ExternalLinkIcon />
+      </a>
+    )}
+  </article>
+)
+
+const CitationListPanel = ({ title, subtitle, items, totalCount, emptyText }) => (
+  <div className="panel citation-list-panel">
+    <div className="panel-header">
+      <div>
+        <h3 className="panel-title">{title}</h3>
+        <p className="panel-subtitle">{subtitle}</p>
       </div>
+      <span className="panel-count">
+        {items.length} of {formatCitationCount(totalCount)}
+      </span>
+    </div>
+    {items.length > 0 ? (
+      <div className="citation-card-list">
+        {items.map((item, index) => (
+          <CitationCard key={`${item.id || item.title}-${index}`} item={item} />
+        ))}
+      </div>
+    ) : (
+      <div className="citation-list-empty">
+        <p className="gap-status-text">{emptyText}</p>
+      </div>
+    )}
+  </div>
+)
+
+const CitationNetworkScreen = ({ onNavigate }) => {
+  const [papers, setPapers] = useState([])
+  const [papersLoading, setPapersLoading] = useState(true)
+  const [papersError, setPapersError] = useState('')
+  const [papersReloadToken, setPapersReloadToken] = useState(0)
+  const [selectedId, setSelectedId] = useState(null)
+  const [citation, setCitation] = useState(null)
+  const [citationLoading, setCitationLoading] = useState(false)
+  const [citationError, setCitationError] = useState('')
+  const [citationReloadToken, setCitationReloadToken] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    setPapersLoading(true)
+    setPapersError('')
+    api('/api/papers?limit=100&sort=newest')
+      .then((data) => {
+        if (cancelled) return
+        const list = data?.papers || []
+        setPapers(list)
+        setSelectedId((current) => {
+          if (current && list.some((item) => item.id === current)) return current
+          return list[0]?.id ?? null
+        })
+      })
+      .catch((err) => {
+        if (!cancelled) setPapersError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setPapersLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [papersReloadToken])
+
+  useEffect(() => {
+    if (!selectedId) {
+      setCitation(null)
+      setCitationError('')
+      return undefined
+    }
+    let cancelled = false
+    setCitationLoading(true)
+    setCitationError('')
+    setCitation(null)
+    api(`/api/citations/${selectedId}?limit=6`)
+      .then((data) => {
+        if (!cancelled) setCitation(data)
+      })
+      .catch((err) => {
+        if (cancelled || err.status === 401) return
+        setCitationError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setCitationLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [selectedId, citationReloadToken])
+
+  const selectedPaper = papers.find((paper) => paper.id === selectedId)
+  const optionLabel = (paper) => (paper.year ? `${paper.title} (${paper.year})` : paper.title)
+  const work = citation?.work || null
+  const graphRefs = (citation?.references || []).slice(0, 4)
+  const graphCiting = (citation?.citedBy || []).slice(0, 4)
+  const refPositions = radialPositions(graphRefs.length, 120, 240)
+  const citingPositions = radialPositions(graphCiting.length, -60, 60)
+  const centralLines = splitCitationLabel(work?.title || selectedPaper?.title || 'Paper', 12, 4)
+
+  return (
+    <section className="screen-panel citation-screen">
+      <div className="panel-header">
+        <div className="page-breadcrumb">
+          <button
+            type="button"
+            className="breadcrumb-btn"
+            onClick={() => onNavigate?.('dashboard')}
+          >
+            <ChevronLeftIcon />
+            <span>Dashboard</span>
+          </button>
+        </div>
+        <h2 className="panel-title">Related Papers & Citation Network</h2>
+        <p className="panel-subtitle">
+          Explore real citation connections for your papers using the free OpenAlex scholarly index.
+        </p>
+      </div>
+
+      {papersLoading && (
+        <div className="dash-card summary-state">
+          <p className="summary-state-text">Loading your papers...</p>
+        </div>
+      )}
+
+      {!papersLoading && papersError && (
+        <div className="dash-card summary-state" role="alert">
+          <p className="summary-state-text">Could not load your papers: {papersError}</p>
+          <button
+            type="button"
+            className="gap-find-btn"
+            onClick={() => setPapersReloadToken((value) => value + 1)}
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {!papersLoading && !papersError && papers.length === 0 && (
+        <div className="dash-card summary-state">
+          <p className="summary-state-text">
+            Upload a paper first to look up its citation network on OpenAlex.
+          </p>
+          <button
+            type="button"
+            className="gap-find-btn"
+            onClick={() => onNavigate?.('upload')}
+          >
+            Upload Paper
+          </button>
+        </div>
+      )}
+
+      {!papersLoading && !papersError && papers.length > 0 && (
+        <>
+          <div className="dash-card related-picker citation-picker">
+            <div className="gap-field">
+              <label htmlFor="citationPaper">Show citation network for</label>
+              <select
+                id="citationPaper"
+                value={selectedId ?? ''}
+                onChange={(event) => setSelectedId(Number(event.target.value))}
+              >
+                {papers.map((paper) => (
+                  <option key={paper.id} value={paper.id}>
+                    {optionLabel(paper)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="related-picker-note">
+              OpenAlex is a free, open scholarly index (no API key needed). Only a DOI or very
+              close title match is used, so another paper&apos;s citations are never shown.
+            </p>
+          </div>
+
+          {citationLoading && (
+            <div className="dash-card gap-placeholder" aria-live="polite">
+              <p className="gap-status-text">Looking up citations on OpenAlex...</p>
+            </div>
+          )}
+
+          {!citationLoading && citationError && (
+            <div className="dash-card summary-state" role="alert">
+              <p className="summary-state-text">
+                Could not load citation data: {citationError}
+              </p>
+              <button
+                type="button"
+                className="gap-find-btn"
+                onClick={() => setCitationReloadToken((value) => value + 1)}
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {!citationLoading && !citationError && citation && !citation.found && (
+            <div className="dash-card citation-unmatched">
+              <h3 className="gap-card-title">No confident OpenAlex match</h3>
+              <p className="gap-status-text">{citation.message}</p>
+              {citation.suggestions?.length > 0 && (
+                <div className="citation-suggestions">
+                  <p className="citation-suggestions-label">Closest titles on OpenAlex</p>
+                  {citation.suggestions.map((item) => (
+                    <a
+                      key={item.id}
+                      className="citation-suggestion"
+                      href={item.openAlexUrl || item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>
+                        {item.title}
+                        {item.year ? ` (${item.year})` : ''}
+                      </span>
+                      <ExternalLinkIcon />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {!citationLoading && !citationError && citation && citation.found && work && (
+            <>
+              <div className="panel citation-network-panel">
+                <div className="panel-header">
+                  <div>
+                    <h3 className="panel-title">Citation Network</h3>
+                    <p className="panel-subtitle">
+                      {citation.match === 'doi' ? 'Matched by DOI' : 'Matched by title'} on OpenAlex
+                      {' • '}
+                      {work.year || 'Year not listed'}
+                      {work.venue ? ` • ${work.venue}` : ''}
+                    </p>
+                  </div>
+                  <span className="panel-count">OpenAlex</span>
+                </div>
+
+                <div className="network-visualizer">
+                  <svg
+                    className="network-svg"
+                    viewBox="0 0 500 500"
+                    role="img"
+                    aria-label={`Citation network for ${work.title}`}
+                  >
+                    <circle
+                      cx="250"
+                      cy="250"
+                      r="46"
+                      fill="#5a4fcf"
+                      stroke="#7a6ee6"
+                      strokeWidth="3"
+                    />
+                    <text
+                      x="250"
+                      y="250"
+                      textAnchor="middle"
+                      fill="#ffffff"
+                      fontSize="8.5"
+                      fontWeight="700"
+                      pointerEvents="none"
+                    >
+                      {centralLines.map((line, index) => (
+                        <tspan
+                          key={index}
+                          x="250"
+                          y={250 - ((centralLines.length - 1) * 4.8) + index * 9.6 + 2.8}
+                        >
+                          {line}
+                        </tspan>
+                      ))}
+                    </text>
+
+                    {graphRefs.map((item, index) => (
+                      <RealCitationNode
+                        key={`ref-${item.id || index}`}
+                        item={item}
+                        cx={refPositions[index]?.cx}
+                        cy={refPositions[index]?.cy}
+                        tone="reference"
+                      />
+                    ))}
+                    {graphCiting.map((item, index) => (
+                      <RealCitationNode
+                        key={`citing-${item.id || index}`}
+                        item={item}
+                        cx={citingPositions[index]?.cx}
+                        cy={citingPositions[index]?.cy}
+                        tone="citing"
+                      />
+                    ))}
+                  </svg>
+
+                  <div className="network-stats">
+                    <span className="stat-item">
+                      <span className="stat-dot related" /> References:{' '}
+                      {formatCitationCount(citation.referencedCount)} (showing{' '}
+                      {citation.references.length})
+                    </span>
+                    <span className="stat-separator">•</span>
+                    <span className="stat-item">
+                      <span className="stat-dot cited" /> Cited by:{' '}
+                      {formatCitationCount(citation.citedByCount)}
+                    </span>
+                  </div>
+
+                  <div className="network-legend">
+                    <span className="legend-item">
+                      <span className="stat-dot related" /> Referenced work
+                    </span>
+                    <span className="legend-item">
+                      <span className="stat-dot cited" /> Citing work
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="citation-lists">
+                <CitationListPanel
+                  title="References"
+                  subtitle="Works cited by this paper"
+                  items={citation.references || []}
+                  totalCount={citation.referencedCount}
+                  emptyText="OpenAlex has no listed references for this paper."
+                />
+                <CitationListPanel
+                  title="Cited By"
+                  subtitle="Works that cite this paper"
+                  items={citation.citedBy || []}
+                  totalCount={citation.citedByCount}
+                  emptyText="No citing works are listed on OpenAlex yet."
+                />
+              </div>
+            </>
+          )}
+        </>
+      )}
     </section>
   )
 }
 
 // ---------- Screen: Compare Papers ----------
-const COMPARE_PAPERS = [
-  {
-    title: 'Deep Learning for Healthcare (2024)',
-    meta: 'J. Biomedical AI • 2024',
-    methodology: 'Transformer-based CNN model',
-    results: [
-      { text: '92% accuracy', badge: 'High accuracy', tone: 'high' },
-      { text: '40% faster inference' },
-    ],
-    limitations: 'Limited to structured data • High compute cost',
-  },
-  {
-    title: 'Machine Learning in Medicine (2023)',
-    meta: 'MedAI Journal • 2023',
-    methodology: 'Random Forest + SVM ensemble',
-    results: [
-      { text: '85% accuracy', badge: 'Interpretable', tone: 'interpretable' },
-      { text: '60% interpretability' },
-    ],
-    limitations: 'Smaller dataset • Lower scalability',
-  },
-  {
-    title: 'AI Applications in Diagnostics (2024)',
-    meta: 'HealthTech Review • 2024',
-    methodology: 'Hybrid neural network approach',
-    results: [
-      { text: '89% accuracy', badge: 'Real-time', tone: 'realtime' },
-      { text: 'Real-time prediction' },
-    ],
-    limitations: 'Restricted to imaging data • Needs validation',
-  },
+const COMPARE_FIELDS = [
+  { key: 'methodology', label: 'Methodology' },
+  { key: 'dataset', label: 'Dataset' },
+  { key: 'results', label: 'Results' },
+  { key: 'limitations', label: 'Limitations' },
 ]
 
-const ComparePapersScreen = ({ onViewGap }) => {
+const compareProviderLabel = (provider) => {
+  if (provider === 'gemini') return 'Generated by Gemini AI'
+  if (provider === 'offline') return 'Generated offline (TF-IDF + extractive)'
+  return 'Generated offline'
+}
+
+const paperMetaLine = (paper) =>
+  [paper?.authors, paper?.year, paper?.venue].filter(Boolean).join(' • ') ||
+  (paper?.createdAt ? `Uploaded ${formatPaperDate(paper.createdAt)}` : 'Uploaded paper')
+
+const ComparePapersScreen = ({ onNavigate, onViewGap }) => {
+  const [papers, setPapers] = useState([])
+  const [papersLoading, setPapersLoading] = useState(true)
+  const [papersError, setPapersError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [paper1, setPaper1] = useState('')
+  const [paper2, setPaper2] = useState('')
+  const [comparison, setComparison] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    setPapersLoading(true)
+    setPapersError('')
+    api('/api/papers?limit=100&sort=newest')
+      .then((data) => {
+        if (cancelled) return
+        const list = data?.papers || []
+        setPapers(list)
+        setPaper1((current) => {
+          if (current && list.some((item) => String(item.id) === String(current))) return current
+          return list[0] ? String(list[0].id) : ''
+        })
+        setPaper2((current) => {
+          if (current && list.some((item) => String(item.id) === String(current))) return current
+          return list[1] ? String(list[1].id) : ''
+        })
+      })
+      .catch((err) => {
+        if (!cancelled) setPapersError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setPapersLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [reloadToken])
+
+  const samePaper = Boolean(paper1 && paper2 && paper1 === paper2)
+  const canCompare = Boolean(paper1 && paper2 && !samePaper && !loading)
+  const optionLabel = (paper) => (paper.year ? `${paper.title} (${paper.year})` : paper.title)
+
+  const selectPaper = (setter, value) => {
+    setter(value)
+    setComparison(null)
+    setError('')
+  }
+
+  const handleCompare = async () => {
+    if (!canCompare) return
+    setLoading(true)
+    setError('')
+    setComparison(null)
+    try {
+      const data = await api('/api/compare', {
+        method: 'POST',
+        body: { paperId1: Number(paper1), paperId2: Number(paper2) },
+      })
+      setComparison(data)
+    } catch (err) {
+      if (err.status !== 401) setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const comparedPapers = comparison?.papers || []
+  const result = comparison?.result || null
+
   return (
     <section className="compare-screen">
       {/* Page hero */}
       <div className="compare-hero">
         <h1 className="compare-hero-title">Compare Papers</h1>
         <p className="compare-hero-subtitle">
-          Compare key insights across 3 research papers to identify similarities and gaps
+          Compare key insights across your research papers to identify similarities and gaps
         </p>
       </div>
 
-      {/* Comparison table */}
-      <div className="compare-panel">
-        <div className="compare-panel-header">
-          <h2 className="compare-panel-title">Paper Comparison</h2>
-          <span className="compare-count-badge">3 Papers</span>
-        </div>
+      {/* Paper selector */}
+      <div className="dash-card compare-select-card">
+        <h3 className="gap-card-title">
+          <SparkleLineIcon /> Select Papers to Compare
+        </h3>
 
-        <div className="compare-table-wrap">
-          <div className="compare-table">
-            <div className="compare-table-head">
-              <div>Paper</div>
-              <div>Methodology</div>
-              <div>Results</div>
-              <div>Limitations</div>
+        {papersLoading && <p className="gap-status-text">Loading your papers...</p>}
+
+        {!papersLoading && papersError && (
+          <div className="gap-status-box" role="alert">
+            <p className="gap-status-text">Could not load your papers: {papersError}</p>
+            <button
+              type="button"
+              className="gap-find-btn"
+              onClick={() => setReloadToken((value) => value + 1)}
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {!papersLoading && !papersError && papers.length < 2 && (
+          <div className="gap-status-box">
+            <p className="gap-status-text">
+              You need at least two uploaded papers to compare. Upload one more PDF to continue.
+            </p>
+            <button
+              type="button"
+              className="gap-find-btn"
+              onClick={() => onNavigate?.('upload')}
+            >
+              Upload Paper
+            </button>
+          </div>
+        )}
+
+        {!papersLoading && !papersError && papers.length >= 2 && (
+          <>
+            <div className="gap-select-row">
+              <div className="gap-field">
+                <label htmlFor="comparePaper1">Paper 1</label>
+                <select
+                  id="comparePaper1"
+                  value={paper1}
+                  onChange={(event) => selectPaper(setPaper1, event.target.value)}
+                >
+                  {papers.map((paper) => (
+                    <option key={paper.id} value={String(paper.id)}>
+                      {optionLabel(paper)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="gap-field">
+                <label htmlFor="comparePaper2">Paper 2</label>
+                <select
+                  id="comparePaper2"
+                  value={paper2}
+                  onChange={(event) => selectPaper(setPaper2, event.target.value)}
+                >
+                  {papers.map((paper) => (
+                    <option key={paper.id} value={String(paper.id)}>
+                      {optionLabel(paper)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                className="gap-find-btn compare-run-btn"
+                onClick={handleCompare}
+                disabled={!canCompare}
+              >
+                {loading ? 'Comparing...' : 'Compare Papers'}
+              </button>
+            </div>
+            {samePaper && (
+              <p className="gap-inline-error" role="alert">
+                Please select two different papers.
+              </p>
+            )}
+            {error && (
+              <p className="gap-inline-error" role="alert">
+                {error}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      {loading && !comparison && (
+        <div className="dash-card gap-placeholder" aria-live="polite">
+          <p className="gap-status-text">
+            Comparing both papers... this can take a few seconds.
+          </p>
+        </div>
+      )}
+
+      {!loading && !comparison && !error && papers.length >= 2 && (
+        <div className="dash-card gap-placeholder">
+          <p className="gap-status-text">
+            Select two papers above and click &quot;Compare Papers&quot; to see their similarity,
+            shared themes, differences and a field-by-field comparison.
+          </p>
+        </div>
+      )}
+
+      {/* Real comparison result */}
+      {comparison && result && (
+        <>
+          <div className="compare-panel">
+            <div className="compare-panel-header">
+              <div>
+                <h2 className="compare-panel-title">Paper Comparison</h2>
+                <p className="compare-provider">{compareProviderLabel(comparison.provider)}</p>
+              </div>
+              <span
+                className="compare-count-badge"
+                title="TF-IDF cosine similarity between the two papers"
+              >
+                {comparison.similarity}% Similarity
+              </span>
             </div>
 
-            {COMPARE_PAPERS.map((paper) => (
-              <div className="compare-row" key={paper.title}>
-                <div className="compare-cell compare-paper-cell">
-                  <span className="compare-file-icon"><FileIcon /></span>
-                  <div className="compare-paper-info">
-                    <h4>{paper.title}</h4>
-                    <p>{paper.meta}</p>
-                  </div>
-                </div>
-
-                <div className="compare-cell">
-                  <p>{paper.methodology}</p>
-                </div>
-
-                <div className="compare-cell">
-                  {paper.results.map((result, i) => (
-                    <p key={i}>
-                      {result.text}
-                      {result.badge && (
-                        <>
-                          <span className="compare-sep">•</span>
-                          <span className={`result-badge ${result.tone}`}>{result.badge}</span>
-                        </>
-                      )}
-                    </p>
+            <div className="compare-table-wrap">
+              <div className="compare-table">
+                <div className="compare-table-head">
+                  <div>Paper</div>
+                  {COMPARE_FIELDS.map((field) => (
+                    <div key={field.key}>{field.label}</div>
                   ))}
                 </div>
 
-                <div className="compare-cell">
-                  <p>{paper.limitations}</p>
+                {comparedPapers.map((paper, index) => (
+                  <div className="compare-row" key={paper.id}>
+                    <div className="compare-cell compare-paper-cell">
+                      <span className="compare-file-icon">
+                        <FileIcon />
+                      </span>
+                      <div className="compare-paper-info">
+                        <h4>{paper.title}</h4>
+                        <p>{paperMetaLine(paper)}</p>
+                      </div>
+                    </div>
+                    {COMPARE_FIELDS.map((field) => (
+                      <div className="compare-cell" key={field.key}>
+                        <p>{result.comparison?.[field.key]?.[index === 0 ? 'paper1' : 'paper2']}</p>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {result.commonThemes?.length > 0 && (
+              <div className="compare-themes">
+                <span className="compare-themes-label">Common Themes</span>
+                <div className="compare-theme-list">
+                  {result.commonThemes.map((theme) => (
+                    <span className="compare-theme-chip" key={theme}>
+                      {theme}
+                    </span>
+                  ))}
                 </div>
               </div>
-            ))}
+            )}
           </div>
-        </div>
-      </div>
 
-      {/* Research gap analysis */}
-      <div className="gap-analysis">
-        <div className="gap-analysis-inner">
-          <div className="gap-main">
-            <div className="gap-heading">
-              <TargetLargeIcon />
-              <h2 className="gap-title">Research Gap Analysis</h2>
+          <div className="gap-analysis">
+            <div className="gap-analysis-inner">
+              <div className="gap-main">
+                <div className="gap-heading">
+                  <TargetLargeIcon />
+                  <h2 className="gap-title">Comparison Takeaways</h2>
+                </div>
+                <p className="gap-subtitle">
+                  How these two papers relate and where they diverge:
+                </p>
+                <ul className="gap-list">
+                  {(result.differences || []).map((difference) => (
+                    <li key={difference}>{difference}</li>
+                  ))}
+                </ul>
+                <p className="compare-verdict">{result.verdict}</p>
+              </div>
+
+              <button className="directions-btn" onClick={onViewGap}>
+                View Research Gap <ArrowRightIcon />
+              </button>
             </div>
-            <p className="gap-subtitle">
-              Based on the comparison above, the following research gaps are identified:
-            </p>
-            <ul className="gap-list">
-              <li>
-                <strong>Limited validated datasets across the three studies</strong> — all rely on
-                proprietary or small-scale data
-              </li>
-              <li>
-                <strong>Need for real-time inference optimization</strong> — only one paper explores
-                real-time performance, and scalability is inconsistent
-              </li>
-              <li>
-                <strong>Explainability remains a challenge across models</strong> — current approaches
-                lack interpretability for clinical adoption
-              </li>
-            </ul>
           </div>
-
-          <button className="directions-btn" onClick={onViewGap}>
-            View Research Gap <ArrowRightIcon />
-          </button>
-        </div>
-      </div>
+        </>
+      )}
     </section>
   )
 }
 
 // ---------- Screen: Research Gap ----------
-// Content & logic ported from the standalone `research-gap-vite` project.
-const GAP_PAPERS = [
-  'Deep Learning for Healthcare',
-  'AI in Education',
-  'Federated Learning for Privacy',
-  'NLP for Legal Documents',
-  'Computer Vision in Agriculture',
-]
-
-const GAP_INITIAL_PAIR = { paper1: GAP_PAPERS[0], paper2: GAP_PAPERS[1] }
-
-const DEFAULT_GAP_RESULT = {
-  gaps: [
-    { title: 'Identified Gap 1', description: 'Limited Dataset Diversity', level: 78, label: '78% severity', tone: 'orange' },
-    { title: 'Identified Gap 2', description: 'Lack of Real-World Validation', level: 70, label: 'High', tone: 'blue' },
-    { title: 'Identified Gap 3', description: 'No Explainability Framework', level: 75, label: 'Critical', tone: 'violet' },
-  ],
-  directions: [
-    'Investigate diverse, multi-demographic datasets to improve generalizability across populations.',
-    'Conduct longitudinal studies to validate AI models in real-world healthcare and education settings.',
-    'Develop interpretable/explainable AI frameworks tailored to non-technical stakeholders.',
-    'Explore cross-domain transfer learning between healthcare and education data for robustness.',
-  ],
-  score: 82,
-}
-
-// Deterministic pseudo-analysis so the same pair of papers always gives the same gaps.
-const analyzeGap = (paper1, paper2) => {
-  if (paper1 === GAP_INITIAL_PAIR.paper1 && paper2 === GAP_INITIAL_PAIR.paper2) return DEFAULT_GAP_RESULT
-
-  const seed = [...(paper1 + paper2)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
-  const pick = (offset, min, max) => min + ((seed * (offset + 7)) % (max - min + 1))
-  const a = paper1.split(' ').slice(-1)[0]
-  const b = paper2.split(' ').slice(-1)[0]
-  const severity = pick(1, 60, 92)
-
-  return {
-    gaps: [
-      { title: 'Identified Gap 1', description: 'Limited Dataset Diversity', level: severity, label: `${severity}% severity`, tone: 'orange' },
-      { title: 'Identified Gap 2', description: 'Lack of Real-World Validation', level: pick(2, 55, 85), label: 'High', tone: 'blue' },
-      { title: 'Identified Gap 3', description: 'No Explainability Framework', level: pick(3, 65, 90), label: 'Critical', tone: 'violet' },
-    ],
-    directions: [
-      `Build larger, more diverse benchmark datasets shared between ${a} and ${b} research.`,
-      `Run long-term field studies to validate ${paper1.toLowerCase()} methods in real settings.`,
-      'Design explainable models that non-technical stakeholders can audit and trust.',
-      `Test cross-domain transfer learning between ${a} and ${b} data for robustness.`,
-    ],
-    score: pick(4, 65, 94),
-  }
-}
-
 // Icons for the gap cards (currentColor so they work on white cards).
 const LineIcon = ({ size = 22, children }) => (
   <svg
@@ -734,23 +1591,66 @@ const SparkleLineIcon = () => (
   </LineIcon>
 )
 
-const ResearchGapScreen = () => {
-  const [paper1, setPaper1] = useState(GAP_INITIAL_PAIR.paper1)
-  const [paper2, setPaper2] = useState(GAP_INITIAL_PAIR.paper2)
-  const [result, setResult] = useState(() => analyzeGap(GAP_INITIAL_PAIR.paper1, GAP_INITIAL_PAIR.paper2))
+const ResearchGapScreen = ({ onNavigate }) => {
+  const [papers, setPapers] = useState([])
+  const [papersLoading, setPapersLoading] = useState(true)
+  const [papersError, setPapersError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [paper1, setPaper1] = useState('')
+  const [paper2, setPaper2] = useState('')
+  const [result, setResult] = useState(null)
+  const [provider, setProvider] = useState('')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleFindGap = () => {
+  useEffect(() => {
+    let cancelled = false
+    setPapersLoading(true)
+    setPapersError('')
+    api('/api/papers?limit=100&sort=newest')
+      .then((data) => {
+        if (cancelled) return
+        const list = data?.papers || []
+        setPapers(list)
+        setPaper1(list[0] ? String(list[0].id) : '')
+        setPaper2(list[1] ? String(list[1].id) : '')
+      })
+      .catch((err) => {
+        if (!cancelled) setPapersError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setPapersLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [reloadToken])
+
+  const samePaper = Boolean(paper1 && paper2 && paper1 === paper2)
+  const canAnalyze = Boolean(paper1 && paper2 && !samePaper && !loading)
+
+  const handleFindGap = async () => {
+    if (!canAnalyze) return
     setLoading(true)
-    window.setTimeout(() => {
-      setResult(analyzeGap(paper1, paper2))
+    setError('')
+    try {
+      const data = await api('/api/research-gap', {
+        method: 'POST',
+        body: { paperId1: Number(paper1), paperId2: Number(paper2) },
+      })
+      setResult(data?.result || null)
+      setProvider(data?.provider || '')
+    } catch (err) {
+      if (err.status !== 401) setError(err.message)
+    } finally {
       setLoading(false)
-    }, 600)
+    }
   }
 
   const radius = 68
   const circumference = 2 * Math.PI * radius
-  const offset = circumference - (result.score / 100) * circumference
+  const offset = result ? circumference - (result.score / 100) * circumference : circumference
+  const optionLabel = (paper) => (paper.year ? `${paper.title} (${paper.year})` : paper.title)
 
   return (
     <section className="screen-panel gap-screen">
@@ -764,105 +1664,166 @@ const ResearchGapScreen = () => {
         <h3 className="gap-card-title">
           <SparkleLineIcon /> Select Papers to Analyze
         </h3>
-        <div className="gap-select-row">
-          <div className="gap-field">
-            <label htmlFor="gapPaper1">Paper 1</label>
-            <select id="gapPaper1" value={paper1} onChange={(event) => setPaper1(event.target.value)}>
-              {GAP_PAPERS.map((paper) => (
-                <option key={paper}>{paper}</option>
-              ))}
-            </select>
+
+        {papersLoading && <p className="gap-status-text">Loading your papers...</p>}
+
+        {!papersLoading && papersError && (
+          <div className="gap-status-box" role="alert">
+            <p className="gap-status-text">Could not load your papers: {papersError}</p>
+            <button type="button" className="gap-find-btn" onClick={() => setReloadToken((value) => value + 1)}>
+              Try Again
+            </button>
           </div>
-          <div className="gap-field">
-            <label htmlFor="gapPaper2">Paper 2</label>
-            <select id="gapPaper2" value={paper2} onChange={(event) => setPaper2(event.target.value)}>
-              {GAP_PAPERS.map((paper) => (
-                <option key={paper}>{paper}</option>
-              ))}
-            </select>
+        )}
+
+        {!papersLoading && !papersError && papers.length < 2 && (
+          <div className="gap-status-box">
+            <p className="gap-status-text">
+              You need at least two uploaded papers to find a research gap. Upload one more PDF to continue.
+            </p>
+            <button type="button" className="gap-find-btn" onClick={() => onNavigate?.('upload')}>
+              Upload Paper
+            </button>
           </div>
-          <button type="button" className="gap-find-btn" onClick={handleFindGap} disabled={loading}>
-            <SparkleLineIcon /> {loading ? 'Analyzing...' : 'Find Research Gap'}
-          </button>
-        </div>
+        )}
+
+        {!papersLoading && !papersError && papers.length >= 2 && (
+          <>
+            <div className="gap-select-row">
+              <div className="gap-field">
+                <label htmlFor="gapPaper1">Paper 1</label>
+                <select id="gapPaper1" value={paper1} onChange={(event) => setPaper1(event.target.value)}>
+                  {papers.map((paper) => (
+                    <option key={paper.id} value={String(paper.id)}>
+                      {optionLabel(paper)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="gap-field">
+                <label htmlFor="gapPaper2">Paper 2</label>
+                <select id="gapPaper2" value={paper2} onChange={(event) => setPaper2(event.target.value)}>
+                  {papers.map((paper) => (
+                    <option key={paper.id} value={String(paper.id)}>
+                      {optionLabel(paper)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button type="button" className="gap-find-btn" onClick={handleFindGap} disabled={!canAnalyze}>
+                <SparkleLineIcon /> {loading ? 'Analyzing...' : 'Find Research Gap'}
+              </button>
+            </div>
+            {samePaper && (
+              <p className="gap-inline-error" role="alert">Please select two different papers.</p>
+            )}
+            {error && (
+              <p className="gap-inline-error" role="alert">{error}</p>
+            )}
+          </>
+        )}
       </div>
+
+      {loading && !result && (
+        <div className="dash-card gap-placeholder" aria-live="polite">
+          <p className="gap-status-text">Analyzing both papers... this can take a few seconds.</p>
+        </div>
+      )}
+
+      {!loading && !result && (
+        <div className="dash-card gap-placeholder">
+          <p className="gap-status-text">
+            Select two papers above and click &quot;Find Research Gap&quot; to see identified gaps, future
+            research directions and an overall gap score.
+          </p>
+        </div>
+      )}
 
       {/* Identified gaps */}
-      <div className="gap-grid" aria-live="polite">
-        {result.gaps.map((gap) => (
-          <article className={`dash-card gap-item is-${gap.tone}`} key={gap.title}>
-            <div className="gap-item-head">
-              <span className="gap-item-icon">
-                <LineIcon size={26}>{GAP_ICONS[gap.tone]}</LineIcon>
-              </span>
-              {gap.tone === 'orange' && <span className="gap-badge">{gap.label}</span>}
-            </div>
-            <h3>{gap.title}</h3>
-            <p className="gap-item-desc">{gap.description}</p>
-            <div className="gap-meta">
-              {gap.tone === 'orange' ? (
-                <span>{gap.level}%</span>
-              ) : (
-                <>
-                  <span className="gap-badge">{gap.label}</span>
-                  {gap.tone === 'blue' && <span>Gap</span>}
-                </>
-              )}
-            </div>
-            <div
-              className="gap-bar"
-              role="progressbar"
-              aria-label={`${gap.description} severity`}
-              aria-valuenow={gap.level}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <span style={{ width: `${gap.level}%` }} />
-            </div>
-          </article>
-        ))}
-      </div>
+      {result && (
+        <div className="gap-grid" aria-live="polite">
+          {result.gaps.map((gap) => (
+            <article className={`dash-card gap-item is-${gap.tone}`} key={gap.title}>
+              <div className="gap-item-head">
+                <span className="gap-item-icon">
+                  <LineIcon size={26}>{GAP_ICONS[gap.tone]}</LineIcon>
+                </span>
+                {gap.tone === 'orange' && <span className="gap-badge">{gap.label}</span>}
+              </div>
+              <h3>{gap.title}</h3>
+              <p className="gap-item-desc">{gap.description}</p>
+              <div className="gap-meta">
+                {gap.tone === 'orange' ? (
+                  <span>{gap.level}%</span>
+                ) : (
+                  <>
+                    <span className="gap-badge">{gap.label}</span>
+                    {gap.tone === 'blue' && <span>Gap</span>}
+                  </>
+                )}
+              </div>
+              <div
+                className="gap-bar"
+                role="progressbar"
+                aria-label={`${gap.description} severity`}
+                aria-valuenow={gap.level}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <span style={{ width: `${gap.level}%` }} />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
 
       {/* Future directions + gap score */}
-      <div className="gap-bottom">
-        <section className="dash-card">
-          <h3 className="gap-card-title">
-            <SparkleLineIcon /> Future Research Directions
-          </h3>
-          <ul className="gap-directions">
-            {result.directions.map((direction) => (
-              <li key={direction}>{direction}</li>
-            ))}
-          </ul>
-        </section>
+      {result && (
+        <div className="gap-bottom">
+          <section className="dash-card">
+            <h3 className="gap-card-title">
+              <SparkleLineIcon /> Future Research Directions
+            </h3>
+            <ul className="gap-directions">
+              {result.directions.map((direction) => (
+                <li key={direction}>{direction}</li>
+              ))}
+            </ul>
+          </section>
 
-        <section className="dash-card gap-score">
-          <h3 className="gap-score-title">Gap Score</h3>
-          <div className="gap-ring" role="img" aria-label={`Overall gap score ${result.score} percent`}>
-            <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
-              <circle cx="80" cy="80" r={radius} fill="none" stroke="#e1e5fa" strokeWidth="16" />
-              <circle
-                cx="80"
-                cy="80"
-                r={radius}
-                fill="none"
-                stroke="#5a4fcf"
-                strokeWidth="16"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={offset}
-              />
-            </svg>
-            <span className="gap-ring-value">{result.score}%</span>
-          </div>
-          <p className="gap-score-label">Overall Gap Score</p>
-          <p className="gap-score-note">
-            {result.score >= 75
-              ? 'Strong opportunity for novel research'
-              : 'Moderate opportunity for novel research'}
-          </p>
-        </section>
-      </div>
+          <section className="dash-card gap-score">
+            <h3 className="gap-score-title">Gap Score</h3>
+            <div className="gap-ring" role="img" aria-label={`Overall gap score ${result.score} percent`}>
+              <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+                <circle cx="80" cy="80" r={radius} fill="none" stroke="#e1e5fa" strokeWidth="16" />
+                <circle
+                  cx="80"
+                  cy="80"
+                  r={radius}
+                  fill="none"
+                  stroke="#5a4fcf"
+                  strokeWidth="16"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={offset}
+                />
+              </svg>
+              <span className="gap-ring-value">{result.score}%</span>
+            </div>
+            <p className="gap-score-label">Overall Gap Score</p>
+            <p className="gap-score-note">
+              {result.score >= 75
+                ? 'Strong opportunity for novel research'
+                : 'Moderate opportunity for novel research'}
+            </p>
+            <p className="gap-provider-note">
+              {provider === 'gemini'
+                ? 'Generated by Gemini AI'
+                : 'Generated offline (heuristic analysis)'}
+            </p>
+          </section>
+        </div>
+      )}
     </section>
   )
 }
@@ -888,30 +1849,67 @@ const formatUploadSize = (bytes) =>
   bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
 const UploadScreen = () => {
-  const [uploads, setUploads] = useState([
-    { id: 'demo-1', name: 'AI_in_Healthcare.pdf', size: '2.4 MB', progress: 75 },
-    { id: 'demo-2', name: 'ML_Survey.pdf', size: '1.8 MB', progress: 45 },
-    { id: 'demo-3', name: 'Research_Gap.pdf', size: '3.1 MB', progress: 100 },
-  ])
+  const [uploads, setUploads] = useState([])
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
+  const [loadingRecent, setLoadingRecent] = useState(true)
   const inputRef = useRef(null)
 
-  const hasActiveUploads = uploads.some((upload) => upload.progress < 100)
+  const updateUpload = (id, patch) => {
+    setUploads((list) => list.map((upload) => (upload.id === id ? { ...upload, ...patch } : upload)))
+  }
 
+  // Show the papers already saved in the library (newest first).
   useEffect(() => {
-    if (!hasActiveUploads) return undefined
-    const timer = window.setInterval(() => {
-      setUploads((list) =>
-        list.map((upload) =>
-          upload.progress < 100
-            ? { ...upload, progress: Math.min(100, upload.progress + Math.ceil(Math.random() * 6)) }
-            : upload,
-        ),
-      )
-    }, 700)
-    return () => window.clearInterval(timer)
-  }, [hasActiveUploads])
+    let cancelled = false
+    api('/api/papers?limit=5&sort=newest')
+      .then((data) => {
+        if (cancelled) return
+        const recent = (data?.papers || []).map((paper) => ({
+          id: `paper-${paper.id}`,
+          paperId: paper.id,
+          name: paper.fileName || `${paper.title}.pdf`,
+          title: paper.title,
+          size: '',
+          progress: 100,
+          state: 'done',
+        }))
+        setUploads((list) => {
+          const seen = new Set(list.map((upload) => upload.id))
+          return [...list, ...recent.filter((upload) => !seen.has(upload.id))]
+        })
+      })
+      .catch(() => {
+        // The api helper already handles 401 (session cleared + redirect).
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingRecent(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const startUpload = (file, id) => {
+    uploadPaper(file, (progress) => {
+      updateUpload(id, { progress: Math.max(progress, 3) })
+    })
+      .then((data) => {
+        updateUpload(id, {
+          progress: 100,
+          state: 'done',
+          paperId: data?.paper?.id,
+          title: data?.paper?.title,
+        })
+      })
+      .catch((err) => {
+        updateUpload(id, {
+          state: 'error',
+          error: err.message,
+          progress: 0,
+        })
+      })
+  }
 
   const addFiles = (fileList) => {
     const files = Array.from(fileList || [])
@@ -924,15 +1922,17 @@ const UploadScreen = () => {
     const accepted = files.filter((file) => !rejected.includes(file))
     setError(rejected.length ? `${rejected.length} file(s) skipped. Only PDF files up to 50MB are allowed.` : '')
     if (!accepted.length) return
-    setUploads((list) => [
-      ...accepted.map((file) => ({
-        id: `${file.name}-${file.lastModified}-${Math.random()}`,
-        name: file.name,
-        size: formatUploadSize(file.size),
-        progress: 0,
-      })),
-      ...list,
-    ])
+
+    const entries = accepted.map((file) => ({
+      id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2)}`,
+      name: file.name,
+      size: formatUploadSize(file.size),
+      progress: 0,
+      state: 'uploading',
+    }))
+
+    setUploads((list) => [...entries, ...list])
+    entries.forEach((entry, index) => startUpload(accepted[index], entry.id))
   }
 
   const removeUpload = (id) => {
@@ -988,11 +1988,19 @@ const UploadScreen = () => {
       </div>
 
       <div className="upload-list-card">
-        {uploads.length === 0 && <p className="upload-empty">No papers uploaded yet.</p>}
+        {uploads.length === 0 && (
+          <p className="upload-empty">
+            {loadingRecent ? 'Loading your papers...' : 'No papers uploaded yet. Drop a PDF above to get started.'}
+          </p>
+        )}
         {uploads.map((upload) => {
-          const done = upload.progress >= 100
+          const done = upload.state === 'done'
+          const failed = upload.state === 'error'
           return (
-            <div key={upload.id} className={`upload-row${done ? ' is-done' : ''}`}>
+            <div
+              key={upload.id}
+              className={`upload-row${done ? ' is-done' : ''}${failed ? ' is-error' : ''}`}
+            >
               <span className="upload-row-icon">
                 <CloudUpIcon size={26} />
                 {done && (
@@ -1004,11 +2012,19 @@ const UploadScreen = () => {
                 )}
               </span>
               <div className="upload-row-info">
-                <p className="upload-row-name">{upload.name}</p>
-                <p className="upload-row-meta">{upload.size} • {done ? 'Upload complete' : 'Uploading...'}</p>
+                <p className="upload-row-name" title={upload.name}>{upload.name}</p>
+                <p className="upload-row-meta" title={failed ? upload.error : upload.title}>
+                  {failed
+                    ? upload.error
+                    : done
+                      ? `${upload.size ? `${upload.size} • ` : ''}${upload.title ? `Saved: ${upload.title}` : 'Saved in library'}`
+                      : `${upload.size} • Uploading...`}
+                </p>
               </div>
               <div className="upload-row-progress">
-                <span className="upload-row-percent">{done ? `✓${upload.progress}%` : `${upload.progress}%`}</span>
+                <span className="upload-row-percent">
+                  {failed ? 'Failed' : done ? `✓${upload.progress}%` : `${upload.progress}%`}
+                </span>
                 <div
                   className="upload-row-bar"
                   role="progressbar"
@@ -1020,7 +2036,7 @@ const UploadScreen = () => {
                   <span style={{ width: `${upload.progress}%` }} />
                 </div>
               </div>
-              <button type="button" className="upload-remove" aria-label={`Remove ${upload.name}`} onClick={() => removeUpload(upload.id)}>
+              <button type="button" className="upload-remove" aria-label={`Remove ${upload.name} from list`} onClick={() => removeUpload(upload.id)}>
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                 </svg>
@@ -1034,27 +2050,6 @@ const UploadScreen = () => {
 }
 
 // ---------- Screen: Dashboard ----------
-const ACTIVITY_DATA = {
-  '7D': {
-    labels: ['Mon 8', 'Tue 9', 'Wed 10', 'Thu 11', 'Fri 12', 'Sat 13', 'Sun 14'],
-    values: [2, 4, 3, 4, 6, 4, 6],
-  },
-  '30D': {
-    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'],
-    values: [3, 5, 4, 5, 6, 5, 7],
-  },
-  '90D': {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-    values: [2, 3, 4, 5, 6, 7, 8],
-  },
-}
-
-const DASHBOARD_STATS = [
-  { label: 'Total Papers', value: '12', trend: '+2 this week', tone: 'purple', Icon: DocumentIcon },
-  { label: 'Summaries', value: '8', trend: '+1 this week', tone: 'green', Icon: CheckCircleIcon },
-  { label: 'Comparisons', value: '3', trend: '+1 this week', tone: 'orange', Icon: ScalesIcon },
-]
-
 const QUICK_ACTIONS = [
   { key: 'upload', title: 'Upload Paper', subtitle: 'Add new research', tone: 'purple', Icon: UploadIcon },
   { key: 'compare', title: 'Compare Papers', subtitle: 'Find similarities', tone: 'green', Icon: CompareIcon },
@@ -1062,17 +2057,52 @@ const QUICK_ACTIONS = [
   { key: 'summary', title: 'Get AI Summary', subtitle: 'Summarize instantly', tone: 'purple', Icon: SparklesIcon },
 ]
 
-const RECENT_PAPERS = [
-  { title: 'AI in Healthcare', meta: 'Dec 14, 2026 • 2.4 MB', status: 'Summarized', tone: 'summarized' },
-  { title: 'ML Survey Paper', meta: 'Dec 12, 2026 • 1.8 MB', status: 'Analyzed', tone: 'analyzed' },
-  { title: 'Research Gap Analysis', meta: 'Dec 10, 2026 • 3.1 MB', status: 'Complete', tone: 'complete' },
-]
+const parseUtcValue = (value) => {
+  if (!value) return null
+  const date = new Date(`${String(value).replace(' ', 'T')}Z`)
+  return Number.isNaN(date.getTime()) ? null : date
+}
 
-const RESEARCH_INSIGHTS = [
-  'Most research focuses on AI & ML.',
-  'Research gap found in recent papers.',
-  'Consider exploring real-time solutions.',
-]
+const formatPaperDate = (value) => {
+  const date = parseUtcValue(value)
+  if (!date) return ''
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+const formatJoinedDate = (value) => {
+  const date = parseUtcValue(value)
+  if (!date) return '—'
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+}
+
+const buildDashboardInsights = (stats, recentPapers) => {
+  if (!stats) return []
+  if (stats.totalPapers === 0) {
+    return [
+      'Upload your first PDF to start building insights.',
+      'Use AI Summary to get an instant overview of any paper.',
+      'Once you have two papers, try Find Research Gap.',
+    ]
+  }
+  const items = [
+    `${stats.totalSummaries} of ${stats.totalPapers} paper${stats.totalPapers === 1 ? '' : 's'} summarized.`,
+  ]
+  if (stats.totalGapAnalyses > 0) {
+    items.push(
+      `${stats.totalGapAnalyses} research gap analys${stats.totalGapAnalyses === 1 ? 'is' : 'es'} completed.`,
+    )
+  } else {
+    items.push('Try Find Research Gap on two papers to spot opportunities.')
+  }
+  if (stats.totalFavorites > 0) {
+    items.push(
+      `${stats.totalFavorites} paper${stats.totalFavorites === 1 ? '' : 's'} marked as favorite.`,
+    )
+  } else if (recentPapers?.[0]?.title) {
+    items.push(`Latest upload: ${recentPapers[0].title}`)
+  }
+  return items
+}
 
 const DashboardArt = () => (
   <svg viewBox="0 0 240 180" className="dash-art" aria-hidden="true">
@@ -1098,20 +2128,118 @@ const DashboardArt = () => (
   </svg>
 )
 
-const DashboardScreen = ({ onNavigate, userName }) => {
+const DashboardScreen = ({ onNavigate, userName, onOpenPaper }) => {
   const [range, setRange] = useState('7D')
-  const activity = ACTIVITY_DATA[range]
-  const chart = { width: 560, height: 230, left: 34, right: 18, top: 18, bottom: 42, max: 8 }
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [downloadingId, setDownloadingId] = useState(null)
+  const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError('')
+    api('/api/dashboard')
+      .then((response) => {
+        if (!cancelled) setData(response)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [reloadToken])
+
+  const stats = data?.stats || null
+  const recentPapers = data?.recentPapers || []
+  const activity = data?.activity?.[range] || { labels: [], values: [] }
+  const values = activity.values || []
+  const maxValue = values.length ? Math.max(...values) : 0
+  const tickStep = Math.max(1, Math.ceil(maxValue / 4))
+  const chart = {
+    width: 560,
+    height: 230,
+    left: 34,
+    right: 18,
+    top: 18,
+    bottom: 42,
+    max: tickStep * 4,
+  }
   const plotWidth = chart.width - chart.left - chart.right
   const plotHeight = chart.height - chart.top - chart.bottom
-  const points = activity.values.map((value, index) => ({
+  const points = values.map((value, index) => ({
     value,
-    x: chart.left + (plotWidth / (activity.values.length - 1)) * index,
+    x: chart.left + (plotWidth / Math.max(1, values.length - 1)) * index,
     y: chart.top + plotHeight - (value / chart.max) * plotHeight,
   }))
   const linePath = points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')
-  const areaPath = `${linePath} L ${points[points.length - 1].x} ${chart.top + plotHeight} L ${points[0].x} ${chart.top + plotHeight} Z`
-  const peak = points.reduce((best, point) => (point.value > best.value ? point : best), points[0])
+  const areaPath = points.length
+    ? `${linePath} L ${points[points.length - 1].x} ${chart.top + plotHeight} L ${points[0].x} ${chart.top + plotHeight} Z`
+    : ''
+  const peak = points.length
+    ? points.reduce((best, point) => (point.value > best.value ? point : best), points[0])
+    : null
+  const ticks = [0, 1, 2, 3, 4].map((step) => step * tickStep)
+  const coverage =
+    stats && stats.totalPapers > 0
+      ? Math.round((stats.totalSummaries / stats.totalPapers) * 100)
+      : 0
+  const insights = buildDashboardInsights(stats, recentPapers)
+
+  const statCards = [
+    {
+      label: 'Total Papers',
+      value: stats ? stats.totalPapers : '—',
+      trend: stats
+        ? stats.papersThisWeek > 0
+          ? `↑ +${stats.papersThisWeek} this week`
+          : 'No new uploads this week'
+        : 'Loading…',
+      tone: 'purple',
+      Icon: DocumentIcon,
+    },
+    {
+      label: 'Summaries',
+      value: stats ? stats.totalSummaries : '—',
+      trend: stats
+        ? stats.summariesThisWeek > 0
+          ? `↑ +${stats.summariesThisWeek} this week`
+          : 'No new summaries this week'
+        : 'Loading…',
+      tone: 'green',
+      Icon: CheckCircleIcon,
+    },
+    {
+      label: 'Research Gaps',
+      value: stats ? stats.totalGapAnalyses : '—',
+      trend: stats
+        ? stats.gapsThisWeek > 0
+          ? `↑ +${stats.gapsThisWeek} this week`
+          : 'No analyses this week'
+        : 'Loading…',
+      tone: 'orange',
+      Icon: ScalesIcon,
+    },
+  ]
+
+  const handleDownload = async (paper) => {
+    setDownloadingId(paper.id)
+    setNotice('')
+    try {
+      await downloadPaper(paper.id)
+      setNotice(`Downloaded "${paper.title}".`)
+    } catch (err) {
+      if (err.status !== 401) setNotice(`Could not download: ${err.message}`)
+    } finally {
+      setDownloadingId(null)
+    }
+  }
 
   return (
     <section className="dashboard-screen">
@@ -1121,31 +2249,45 @@ const DashboardScreen = ({ onNavigate, userName }) => {
             <h1>Welcome Back, {userName}! 👋</h1>
             <p>Turn complex research into clear insights with LitLens AI.</p>
             <button className="dash-hero-btn" onClick={() => onNavigate('upload')}>
-              Upload Your First Paper <ArrowRightIcon />
+              {stats && stats.totalPapers > 0 ? 'Upload New Paper' : 'Upload Your First Paper'}{' '}
+              <ArrowRightIcon />
             </button>
           </div>
           <DashboardArt />
         </div>
 
-        {DASHBOARD_STATS.map((stat) => {
+        {statCards.map((stat) => {
           const Icon = stat.Icon
           return (
             <article className={`dash-stat ${stat.tone}`} key={stat.label}>
               <span className="dash-stat-icon"><Icon /></span>
               <p className="dash-stat-value">{stat.value}</p>
               <p className="dash-stat-label">{stat.label}</p>
-              <p className="dash-stat-trend">↑ {stat.trend}</p>
+              <p className="dash-stat-trend">{stat.trend}</p>
             </article>
           )
         })}
       </div>
+
+      {error && (
+        <div className="dash-card summary-state dashboard-error" role="alert">
+          <p className="summary-state-text">Could not load your dashboard: {error}</p>
+          <button
+            type="button"
+            className="gap-find-btn"
+            onClick={() => setReloadToken((value) => value + 1)}
+          >
+            Try Again
+          </button>
+        </div>
+      )}
 
       <div className="dash-middle">
         <section className="dash-card activity-card">
           <div className="dash-card-head">
             <h2 className="dash-card-title"><ChartBarIcon /> Your Research Activity</h2>
             <div className="range-switch">
-              {Object.keys(ACTIVITY_DATA).map((option) => (
+              {['7D', '30D', '90D'].map((option) => (
                 <button
                   key={option}
                   type="button"
@@ -1158,41 +2300,49 @@ const DashboardScreen = ({ onNavigate, userName }) => {
             </div>
           </div>
 
-          <div className="chart-wrap">
-            <svg viewBox={`0 0 ${chart.width} ${chart.height}`} className="activity-chart" role="img" aria-label="Research activity chart">
-              <defs>
-                <linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#5a4fcf" stopOpacity="0.3" />
-                  <stop offset="100%" stopColor="#5a4fcf" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {[0, 2, 4, 6, 8].map((tick) => {
-                const y = chart.top + plotHeight - (tick / chart.max) * plotHeight
-                return (
-                  <g key={tick}>
-                    <line x1={chart.left} x2={chart.width - chart.right} y1={y} y2={y} stroke="#e4e4f0" strokeWidth="1" />
-                    <text x={chart.left - 10} y={y + 4} textAnchor="end" fontSize="11" fill="#8a8da3">{tick}</text>
-                  </g>
-                )
-              })}
-              <path d={areaPath} fill="url(#activityFill)" />
-              <path d={linePath} fill="none" stroke="#5a4fcf" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              {points.map((point, index) => (
-                <circle key={index} cx={point.x} cy={point.y} r="4.5" fill="#ffffff" stroke="#5a4fcf" strokeWidth="2.5" />
-              ))}
-              {points.map((point, index) => (
-                <text key={activity.labels[index]} x={point.x} y={chart.height - 16} textAnchor="middle" fontSize="11" fill="#6b6f86">
-                  {activity.labels[index]}
-                </text>
-              ))}
-            </svg>
-            <span
-              className="chart-tooltip"
-              style={{ left: `${(peak.x / chart.width) * 100}%` }}
-            >
-              {peak.value} Papers
-            </span>
-          </div>
+          {!data ? (
+            <p className="gap-status-text chart-empty">
+              {loading ? 'Loading your activity...' : 'No activity data yet.'}
+            </p>
+          ) : (
+            <div className="chart-wrap">
+              <svg viewBox={`0 0 ${chart.width} ${chart.height}`} className="activity-chart" role="img" aria-label="Research activity chart">
+                <defs>
+                  <linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#5a4fcf" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#5a4fcf" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {ticks.map((tick) => {
+                  const y = chart.top + plotHeight - (tick / chart.max) * plotHeight
+                  return (
+                    <g key={tick}>
+                      <line x1={chart.left} x2={chart.width - chart.right} y1={y} y2={y} stroke="#e4e4f0" strokeWidth="1" />
+                      <text x={chart.left - 10} y={y + 4} textAnchor="end" fontSize="11" fill="#8a8da3">{tick}</text>
+                    </g>
+                  )
+                })}
+                <path d={areaPath} fill="url(#activityFill)" />
+                <path d={linePath} fill="none" stroke="#5a4fcf" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                {points.map((point, index) => (
+                  <circle key={index} cx={point.x} cy={point.y} r="4.5" fill="#ffffff" stroke="#5a4fcf" strokeWidth="2.5" />
+                ))}
+                {points.map((point, index) => (
+                  <text key={`${activity.labels[index]}-${index}`} x={point.x} y={chart.height - 16} textAnchor="middle" fontSize="11" fill="#6b6f86">
+                    {activity.labels[index]}
+                  </text>
+                ))}
+              </svg>
+              {peak && (
+                <span
+                  className="chart-tooltip"
+                  style={{ left: `${(peak.x / chart.width) * 100}%` }}
+                >
+                  {peak.value} {peak.value === 1 ? 'Paper' : 'Papers'}
+                </span>
+              )}
+            </div>
+          )}
         </section>
 
         <section className="dash-card quick-card">
@@ -1225,25 +2375,50 @@ const DashboardScreen = ({ onNavigate, userName }) => {
               View All <ArrowRightIcon />
             </button>
           </div>
+          {notice && <p className="dashboard-notice" role="status">{notice}</p>}
+          {!data && (
+            <p className="gap-status-text">
+              {loading ? 'Loading your recent papers...' : 'No papers yet.'}
+            </p>
+          )}
+          {data && recentPapers.length === 0 && (
+            <p className="gap-status-text">No papers yet. Upload a PDF to see it here.</p>
+          )}
           <div className="recent-list">
-            {RECENT_PAPERS.map((paper) => (
-              <div className="recent-row" key={paper.title}>
-                <span className="pdf-badge">PDF</span>
-                <div className="recent-copy">
-                  <h3>{paper.title}</h3>
-                  <p>{paper.meta}</p>
+            {recentPapers.map((paper) => {
+              const meta = [formatPaperDate(paper.createdAt), paper.authors || paper.year]
+                .filter(Boolean)
+                .join(' • ')
+              return (
+                <div className="recent-row" key={paper.id}>
+                  <span className="pdf-badge">PDF</span>
+                  <div className="recent-copy">
+                    <button
+                      type="button"
+                      className="recent-open"
+                      title={paper.title}
+                      onClick={() => onOpenPaper?.(paper.id)}
+                    >
+                      {paper.title}
+                    </button>
+                    <p>{meta || 'Uploaded paper'}</p>
+                  </div>
+                  <span className={`status-pill ${paper.hasSummary ? 'summarized' : 'analyzed'}`}>
+                    {paper.hasSummary ? 'Summarized' : 'Uploaded'}
+                  </span>
+                  <button
+                    type="button"
+                    className="download-btn"
+                    aria-label={`Download ${paper.title}`}
+                    title="Download original PDF"
+                    disabled={downloadingId === paper.id}
+                    onClick={() => handleDownload(paper)}
+                  >
+                    <DownloadIcon />
+                  </button>
                 </div>
-                <span className={`status-pill ${paper.tone}`}>{paper.status}</span>
-                <button
-                  type="button"
-                  className="download-btn"
-                  aria-label={`Download ${paper.title}`}
-                  onClick={() => alert(`Downloading: ${paper.title}`)}
-                >
-                  <DownloadIcon />
-                </button>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </section>
 
@@ -1255,15 +2430,18 @@ const DashboardScreen = ({ onNavigate, userName }) => {
             </button>
           </div>
           <div className="insights-body">
-            <div className="insight-donut">
+            <div
+              className="insight-donut"
+              style={{ background: `conic-gradient(var(--primary) 0 ${coverage}%, #e6e2fa ${coverage}% 100%)` }}
+            >
               <div className="insight-donut-inner">
-                <strong>85%</strong>
-                <span>Research Progress</span>
+                <strong>{stats ? `${coverage}%` : '—'}</strong>
+                <span>Summary Coverage</span>
               </div>
             </div>
             <div className="insight-list">
               <h3>Key Insights</h3>
-              {RESEARCH_INSIGHTS.map((insight) => (
+              {(insights.length ? insights : ['Loading insights...']).map((insight) => (
                 <p key={insight}><span className="insight-check">✓</span> {insight}</p>
               ))}
             </div>
@@ -1302,26 +2480,44 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [passwordMessage, setPasswordMessage] = useState(null)
+  const [profileMessage, setProfileMessage] = useState(null)
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [updatingPassword, setUpdatingPassword] = useState(false)
 
   const initials = getInitials(profile.name)
 
   const startEditing = () => {
     setDraftName(profile.name)
     setDraftEmail(profile.email)
+    setProfileMessage(null)
     setEditing(true)
   }
 
-  const saveProfile = (event) => {
+  const saveProfile = async (event) => {
     event.preventDefault()
     const name = draftName.trim()
     const email = draftEmail.trim()
-    if (!name || !email) return
-    onProfileChange({ name, email })
-    setEditing(false)
+    if (!name || !email) {
+      setProfileMessage({ type: 'error', text: 'Please fill in your name and email.' })
+      return
+    }
+    setSavingProfile(true)
+    setProfileMessage(null)
+    try {
+      const data = await api('/api/auth/me', { method: 'PATCH', body: { name, email } })
+      if (data?.user) onProfileChange(data.user)
+      setEditing(false)
+      setProfileMessage({ type: 'success', text: 'Profile updated successfully.' })
+    } catch (err) {
+      if (err.status !== 401) setProfileMessage({ type: 'error', text: err.message })
+    } finally {
+      setSavingProfile(false)
+    }
   }
 
-  const updatePassword = (event) => {
+  const updatePassword = async (event) => {
     event.preventDefault()
+    setPasswordMessage(null)
     if (!currentPassword || !newPassword) {
       setPasswordMessage({ type: 'error', text: 'Please fill in both password fields.' })
       return
@@ -1330,9 +2526,20 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
       setPasswordMessage({ type: 'error', text: 'New password must be at least 6 characters.' })
       return
     }
-    setPasswordMessage({ type: 'success', text: 'Password updated successfully.' })
-    setCurrentPassword('')
-    setNewPassword('')
+    setUpdatingPassword(true)
+    try {
+      const data = await api('/api/auth/password', {
+        method: 'PATCH',
+        body: { currentPassword, newPassword },
+      })
+      setPasswordMessage({ type: 'success', text: data?.message || 'Password updated successfully.' })
+      setCurrentPassword('')
+      setNewPassword('')
+    } catch (err) {
+      if (err.status !== 401) setPasswordMessage({ type: 'error', text: err.message })
+    } finally {
+      setUpdatingPassword(false)
+    }
   }
 
   return (
@@ -1357,9 +2564,16 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
                     Email Address
                     <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
                   </label>
+                  {profileMessage?.type === 'error' && (
+                    <p className="form-message error">{profileMessage.text}</p>
+                  )}
                   <div className="profile-form-actions">
-                    <button type="submit" className="primary-btn">Save</button>
-                    <button type="button" className="ghost-btn" onClick={() => setEditing(false)}>Cancel</button>
+                    <button type="submit" className="primary-btn" disabled={savingProfile}>
+                      {savingProfile ? 'Saving…' : 'Save'}
+                    </button>
+                    <button type="button" className="ghost-btn" onClick={() => setEditing(false)} disabled={savingProfile}>
+                      Cancel
+                    </button>
                   </div>
                 </form>
               ) : (
@@ -1372,6 +2586,9 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
                 </>
               )}
             </div>
+            {profileMessage && !editing && (
+              <p className={`form-message ${profileMessage.type}`}>{profileMessage.text}</p>
+            )}
             <dl className="profile-facts">
               <div>
                 <dt>Role</dt>
@@ -1379,7 +2596,7 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
               </div>
               <div>
                 <dt>Joined</dt>
-                <dd>Jan 2024</dd>
+                <dd>{formatJoinedDate(profile.createdAt)}</dd>
               </div>
             </dl>
           </section>
@@ -1397,6 +2614,7 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
                     value={currentPassword}
                     onChange={(event) => setCurrentPassword(event.target.value)}
                     placeholder="Enter current password"
+                    autoComplete="current-password"
                   />
                 </label>
                 <label className="field-label">
@@ -1406,9 +2624,12 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
                     value={newPassword}
                     onChange={(event) => setNewPassword(event.target.value)}
                     placeholder="Enter new password"
+                    autoComplete="new-password"
                   />
                 </label>
-                <button type="submit" className="primary-btn">Update password</button>
+                <button type="submit" className="primary-btn" disabled={updatingPassword}>
+                  {updatingPassword ? 'Updating…' : 'Update password'}
+                </button>
                 {passwordMessage && <p className={`form-message ${passwordMessage.type}`}>{passwordMessage.text}</p>}
               </form>
             </div>
@@ -1418,19 +2639,48 @@ const ProfileScreen = ({ profile, onProfileChange }) => {
   )
 }
 
-const SettingsScreen = ({ profile, onOpenProfile }) => {
-  const [preferences, setPreferences] = useState({
-    email: true,
-    weekly: true,
-    citations: false,
-    autoSave: true,
-  })
-  const [preferencesSaved, setPreferencesSaved] = useState(false)
+const DEFAULT_PREFERENCES = {
+  email: true,
+  weekly: true,
+  citations: false,
+  autoSave: true,
+}
+
+const SettingsScreen = ({ profile, onPreferencesChange, onOpenProfile }) => {
+  const [preferences, setPreferences] = useState(() => ({
+    ...DEFAULT_PREFERENCES,
+    ...(profile.preferences || {}),
+  }))
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState(null)
   const initials = getInitials(profile.name)
+
+  useEffect(() => {
+    if (profile.preferences) {
+      setPreferences({ ...DEFAULT_PREFERENCES, ...profile.preferences })
+    }
+  }, [profile.preferences])
 
   const updatePreference = (key, value) => {
     setPreferences((current) => ({ ...current, [key]: value }))
-    setPreferencesSaved(false)
+    setMessage(null)
+  }
+
+  const savePreferences = async () => {
+    setSaving(true)
+    setMessage(null)
+    try {
+      const data = await api('/api/auth/preferences', { method: 'PATCH', body: preferences })
+      if (data?.preferences) {
+        setPreferences({ ...DEFAULT_PREFERENCES, ...data.preferences })
+        onPreferencesChange?.(data.preferences)
+      }
+      setMessage({ type: 'success', text: 'Preferences saved.' })
+    } catch (err) {
+      if (err.status !== 401) setMessage({ type: 'error', text: err.message })
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -1473,10 +2723,10 @@ const SettingsScreen = ({ profile, onOpenProfile }) => {
               <Toggle checked={preferences.autoSave} onChange={(value) => updatePreference('autoSave', value)} label="Auto-save summaries" />
             </div>
           </div>
-          <button type="button" className="primary-btn settings-save" onClick={() => setPreferencesSaved(true)}>
-            Save preferences
+          <button type="button" className="primary-btn settings-save" onClick={savePreferences} disabled={saving}>
+            {saving ? 'Saving…' : 'Save preferences'}
           </button>
-          {preferencesSaved && <p className="form-message success">Preferences saved.</p>}
+          {message && <p className={`form-message ${message.type}`}>{message.text}</p>}
         </section>
 
         <section className="dash-card profile-card">
@@ -1495,7 +2745,7 @@ const SettingsScreen = ({ profile, onOpenProfile }) => {
             </div>
             <div>
               <dt>Member since</dt>
-              <dd>Jan 2024</dd>
+              <dd>{formatJoinedDate(profile.createdAt)}</dd>
             </div>
           </dl>
           <button type="button" className="secondary-btn" onClick={onOpenProfile}>
@@ -1558,18 +2808,65 @@ const CONTACT_SUBJECTS = [
   'Technical problem',
 ]
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 const ContactScreen = ({ onBack, profile }) => {
   const [name, setName] = useState(profile.name)
   const [email, setEmail] = useState(profile.email)
   const [subject, setSubject] = useState(CONTACT_SUBJECTS[0])
   const [message, setMessage] = useState('')
-  const [attachment, setAttachment] = useState('')
-  const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState(null)
+  const [error, setError] = useState('')
 
-  const sendMessage = (event) => {
+  const clearStatus = () => {
+    if (sent) setSent(null)
+    if (error) setError('')
+  }
+
+  const sendMessage = async (event) => {
     event.preventDefault()
-    if (!name.trim() || !email.trim() || !message.trim()) return
-    setSent(true)
+    if (sending) return
+    setError('')
+    setSent(null)
+
+    const cleanName = name.trim()
+    const cleanEmail = email.trim()
+    const cleanMessage = message.trim()
+
+    if (!cleanName) {
+      setError('Please enter your name.')
+      return
+    }
+    if (!EMAIL_PATTERN.test(cleanEmail)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (cleanMessage.length < 5) {
+      setError('Please write a slightly longer message (at least 5 characters).')
+      return
+    }
+
+    setSending(true)
+    try {
+      const data = await api('/api/contact', {
+        method: 'POST',
+        body: {
+          name: cleanName,
+          email: cleanEmail,
+          subject,
+          message: cleanMessage,
+        },
+      })
+      setSent(data)
+      setMessage('')
+    } catch (err) {
+      if (err.status !== 401) {
+        setError(err.message || 'Could not send your message. Please try again.')
+      }
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -1584,21 +2881,44 @@ const ContactScreen = ({ onBack, profile }) => {
       </div>
 
       <div className="contact-layout">
-        <form className="dash-card contact-form" onSubmit={sendMessage}>
+        <form className="dash-card contact-form" onSubmit={sendMessage} noValidate>
           <div className="contact-row">
             <label className="field-label">
               Your Name
-              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your name" />
+              <input
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  clearStatus()
+                }}
+                placeholder="Enter your name"
+                maxLength={120}
+              />
             </label>
             <label className="field-label">
               Email Address
-              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  clearStatus()
+                }}
+                placeholder="you@example.com"
+                maxLength={254}
+              />
             </label>
           </div>
 
           <label className="field-label">
             Subject
-            <select value={subject} onChange={(event) => setSubject(event.target.value)}>
+            <select
+              value={subject}
+              onChange={(event) => {
+                setSubject(event.target.value)
+                clearStatus()
+              }}
+            >
               {CONTACT_SUBJECTS.map((option) => (
                 <option key={option}>{option}</option>
               ))}
@@ -1609,25 +2929,33 @@ const ContactScreen = ({ onBack, profile }) => {
             Message
             <textarea
               value={message}
-              onChange={(event) => setMessage(event.target.value)}
+              onChange={(event) => {
+                setMessage(event.target.value)
+                clearStatus()
+              }}
               placeholder="Describe your issue or question..."
               rows="5"
+              maxLength={5000}
             />
           </label>
 
-          <label className="attach-file">
-            <input
-              type="file"
-              onChange={(event) => setAttachment(event.target.files?.[0]?.name || '')}
-            />
-            <span className="attach-plus">+</span>
-            <span>{attachment || 'Attach a screenshot (optional)'}</span>
-          </label>
+          <p className="contact-attachment-note">
+            Need to share a screenshot? Email it to{' '}
+            <a href="mailto:support@litlens.ai">support@litlens.ai</a> with your message.
+          </p>
 
-          <button type="submit" className="primary-btn contact-submit">Send Message</button>
+          <button type="submit" className="primary-btn contact-submit" disabled={sending}>
+            {sending ? 'Sending...' : 'Send Message'}
+          </button>
           {sent && (
-            <p className="form-message success">
-              Thanks! Your message has been sent. Support will reply within 24 hours.
+            <p className="form-message success" role="status">
+              Thanks! Your message has been received (Ticket #{sent.ticketId}). Support will reply
+              within 24 hours.
+            </p>
+          )}
+          {error && (
+            <p className="form-message error" role="alert">
+              {error}
             </p>
           )}
         </form>
@@ -1660,12 +2988,48 @@ const getInitialNav = () => {
 export default function App() {
   const [activeNav, setActiveNav] = useState(getInitialNav)
   const contentRef = useRef(null)
-  const [profile, setProfile] = useState({
-    name: 'Maria Bibi',
-    email: 'maria.bibi@example.com',
+  const [summaryPaperId, setSummaryPaperId] = useState(null)
+  const [headerQuery, setHeaderQuery] = useState('')
+  const [profile, setProfile] = useState(() => {
+    const stored = getStoredUser()
+    return {
+      id: stored?.id ?? null,
+      name: stored?.name || 'Researcher',
+      email: stored?.email || '',
+      createdAt: stored?.createdAt || '',
+      preferences: stored?.preferences || null,
+    }
   })
   const sidebarInitials = getInitials(profile.name)
   const topInitial = profile.name.trim().charAt(0).toUpperCase()
+
+  useEffect(() => {
+    let cancelled = false
+    if (!isLoggedIn()) {
+      redirectToLogin()
+      return undefined
+    }
+
+    api('/api/auth/me')
+      .then((data) => {
+        if (cancelled || !data?.user) return
+        setProfile({
+          id: data.user.id,
+          name: data.user.name,
+          email: data.user.email,
+          createdAt: data.user.createdAt || '',
+          preferences: data.user.preferences || null,
+        })
+        saveSession({ user: data.user })
+      })
+      .catch(() => {
+        // 401 is handled by the api helper (session cleared + redirect).
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     const syncWithHash = () => {
@@ -1690,8 +3054,29 @@ export default function App() {
   }
 
   const handleLogout = () => {
-    localStorage.removeItem('litlens-auth')
+    clearSession()
     window.location.href = 'login.html'
+  }
+
+  const handleOpenPaper = (paperId) => {
+    setSummaryPaperId(paperId)
+    handleNavSelect('summary')
+  }
+
+  const handleProfileChange = (user) => {
+    const next = { ...profile, ...user }
+    setProfile(next)
+    saveSession({
+      user: { id: next.id, name: next.name, email: next.email, createdAt: next.createdAt },
+    })
+  }
+
+  const handlePreferencesChange = (preferences) => {
+    const next = { ...profile, preferences }
+    setProfile(next)
+    saveSession({
+      user: { id: next.id, name: next.name, email: next.email, createdAt: next.createdAt },
+    })
   }
 
   return (
@@ -1741,6 +3126,17 @@ export default function App() {
               type="text"
               placeholder="Search papers, authors..."
               className="search-input"
+              aria-label="Search papers and authors"
+              value={headerQuery}
+              onChange={(event) => setHeaderQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return
+                event.preventDefault()
+                const term = headerQuery.trim()
+                window.location.href = term
+                  ? `library.html?search=${encodeURIComponent(term)}`
+                  : 'library.html'
+              }}
             />
           </div>
           <div className="header-actions">
@@ -1761,18 +3157,35 @@ export default function App() {
         {/* Scrollable content */}
         <div className="content" ref={contentRef}>
           {activeNav === 'dashboard' && (
-            <DashboardScreen onNavigate={handleNavSelect} userName={profile.name.trim().split(/\s+/)[0]} />
+            <DashboardScreen
+              onNavigate={handleNavSelect}
+              userName={profile.name.trim().split(/\s+/)[0]}
+              onOpenPaper={handleOpenPaper}
+            />
           )}
-          {activeNav === 'summary' && <SummaryScreen />}
-          {activeNav === 'compare' && <ComparePapersScreen onViewGap={() => handleNavSelect('gap')} />}
-          {activeNav === 'gap' && <ResearchGapScreen />}
-          {activeNav === 'related' && <RelatedPapersScreen />}
-          {activeNav === 'citation' && <RelatedPapersScreen />}
+          {activeNav === 'summary' && (
+            <SummaryScreen onNavigate={handleNavSelect} initialPaperId={summaryPaperId} />
+          )}
+          {activeNav === 'compare' && (
+            <ComparePapersScreen
+              onNavigate={handleNavSelect}
+              onViewGap={() => handleNavSelect('gap')}
+            />
+          )}
+          {activeNav === 'gap' && <ResearchGapScreen onNavigate={handleNavSelect} />}
+          {activeNav === 'related' && (
+            <RelatedPapersScreen onNavigate={handleNavSelect} onOpenPaper={handleOpenPaper} />
+          )}
+          {activeNav === 'citation' && <CitationNetworkScreen onNavigate={handleNavSelect} />}
           {activeNav === 'profile' && (
-            <ProfileScreen profile={profile} onProfileChange={setProfile} />
+            <ProfileScreen profile={profile} onProfileChange={handleProfileChange} />
           )}
           {activeNav === 'settings' && (
-            <SettingsScreen profile={profile} onOpenProfile={() => handleNavSelect('profile')} />
+            <SettingsScreen
+              profile={profile}
+              onPreferencesChange={handlePreferencesChange}
+              onOpenProfile={() => handleNavSelect('profile')}
+            />
           )}
           {activeNav === 'help' && (
             <HelpScreen onContact={() => handleNavSelect('contact')} />

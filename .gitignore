@@ -4,3 +4,8 @@ dist-ssr
 *.local
 .DS_Store
 *.log
+
+# backend
+backend/.env
+backend/data/
+backend/uploads/

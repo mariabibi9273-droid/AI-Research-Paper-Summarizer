@@ -1,0 +1,113 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 7 0 R /F2 8 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 4229 >>
+stream
+BT
+1 0 0 1 50 742 Tm /F2 16 Tf (Federated Learning for Privacy-Preserving Healthcare Analytics ) Tj
+1 0 0 1 50 728 Tm /F1 11 Tf (Ayesha Khan, Rohan Mehta, Sara Ali ) Tj
+1 0 0 1 50 714 Tm /F1 11 Tf (Department of Computer Science, National Institute of Technology ) Tj
+1 0 0 1 50 700 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 686 Tm /F1 11 Tf (Abstract ) Tj
+1 0 0 1 50 672 Tm /F1 11 Tf (Chronic diseases such as diabetes and cardiovascular disease are a leading cause of ) Tj
+1 0 0 1 50 658 Tm /F1 11 Tf (death worldwide. Early detection can significantly improve patient outcomes, but ) Tj
+1 0 0 1 50 644 Tm /F1 11 Tf (traditional screening is expensive and often unavailable in rural clinics. In this work ) Tj
+1 0 0 1 50 630 Tm /F1 11 Tf (we study deep learning models for early risk prediction using routine clinical data. We ) Tj
+1 0 0 1 50 616 Tm /F1 11 Tf (train and evaluate convolutional and recurrent networks on a cohort of 18,400 patient ) Tj
+1 0 0 1 50 602 Tm /F1 11 Tf (records collected over five years. Our best model achieves an area under the curve of ) Tj
+1 0 0 1 50 588 Tm /F1 11 Tf (0.91, outperforming the logistic regression baseline by 12 percent. We also show that ) Tj
+1 0 0 1 50 574 Tm /F1 11 Tf (model explanations based on feature attribution help clinicians trust the predictions. ) Tj
+1 0 0 1 50 560 Tm /F1 11 Tf (Finally, we discuss deployment challenges in low resource settings and propose a ) Tj
+1 0 0 1 50 546 Tm /F1 11 Tf (lightweight model that runs on a single CPU. ) Tj
+1 0 0 1 50 532 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 518 Tm /F1 11 Tf (1. Introduction ) Tj
+1 0 0 1 50 504 Tm /F1 11 Tf (Machine learning has shown strong promise in healthcare analytics. Previous studies ) Tj
+1 0 0 1 50 490 Tm /F1 11 Tf (report good accuracy for disease prediction, yet most models are trained on small single ) Tj
+1 0 0 1 50 476 Tm /F1 11 Tf (hospital datasets and are difficult to reproduce. In this paper we address three ) Tj
+1 0 0 1 50 462 Tm /F1 11 Tf (questions: how well deep models generalize across hospitals, which clinical features ) Tj
+1 0 0 1 50 448 Tm /F1 11 Tf (matter most, and whether a compact model can match a large one. ) Tj
+1 0 0 1 50 434 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 420 Tm /F1 11 Tf (2. Related Work ) Tj
+1 0 0 1 50 406 Tm /F1 11 Tf (Early work used logistic regression and decision trees with hand crafted features. More ) Tj
+1 0 0 1 50 392 Tm /F1 11 Tf (recent studies apply gradient boosting and neural networks to electronic health records. ) Tj
+1 0 0 1 50 378 Tm /F1 11 Tf (However, few papers report calibration and subgroup performance, which are essential for ) Tj
+1 0 0 1 50 364 Tm /F1 11 Tf (clinical use. ) Tj
+1 0 0 1 50 350 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 336 Tm /F1 11 Tf (3. Methods ) Tj
+1 0 0 1 50 322 Tm /F1 11 Tf (We collected de-identified records from three hospitals between 2018 and 2023. Features ) Tj
+1 0 0 1 50 308 Tm /F1 11 Tf (include age, body mass index, blood pressure, cholesterol, smoking status, and ) Tj
+1 0 0 1 50 294 Tm /F1 11 Tf (laboratory results. We split the data by hospital to test generalization. Our ) Tj
+1 0 0 1 50 280 Tm /F1 11 Tf (convolutional model treats laboratory time series as a one dimensional signal, while a ) Tj
+1 0 0 1 50 266 Tm /F1 11 Tf (gated recurrent unit captures longer term trends. We use cross entropy loss with class ) Tj
+1 0 0 1 50 252 Tm /F1 11 Tf (weighting and early stopping on a validation split. ) Tj
+1 0 0 1 50 238 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 224 Tm /F1 11 Tf (4. Results ) Tj
+1 0 0 1 50 210 Tm /F1 11 Tf (The convolutional model reached an AUC of 0.91 and a recall of 0.86 at the chosen ) Tj
+1 0 0 1 50 196 Tm /F1 11 Tf (operating point. The compact model with 42 thousand parameters reached an AUC of 0.89 ) Tj
+1 0 0 1 50 182 Tm /F1 11 Tf (while using eight times less memory. Feature attribution showed that blood pressure, ) Tj
+1 0 0 1 50 168 Tm /F1 11 Tf (age, and cholesterol were the strongest predictors. Calibration error improved after ) Tj
+1 0 0 1 50 154 Tm /F1 11 Tf (temperature scaling. ) Tj
+1 0 0 1 50 140 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 126 Tm /F1 11 Tf (5. Discussion ) Tj
+1 0 0 1 50 112 Tm /F1 11 Tf (Our results suggest that deep learning can support early screening when data quality is ) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 7 0 R /F2 8 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 1286 >>
+stream
+BT
+1 0 0 1 50 742 Tm /F1 11 Tf (good. The main limitation is that our cohort covers only three hospitals, so results may ) Tj
+1 0 0 1 50 728 Tm /F1 11 Tf (not transfer to other populations. Missing values were imputed, which may hide important ) Tj
+1 0 0 1 50 714 Tm /F1 11 Tf (clinical signals. Future work should validate the model prospectively and study fairness ) Tj
+1 0 0 1 50 700 Tm /F1 11 Tf (across demographic groups. ) Tj
+1 0 0 1 50 686 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 672 Tm /F1 11 Tf (6. Conclusion ) Tj
+1 0 0 1 50 658 Tm /F1 11 Tf (Deep learning models can improve early detection of chronic disease using routine ) Tj
+1 0 0 1 50 644 Tm /F1 11 Tf (clinical data. A lightweight model offers a practical path for deployment in clinics ) Tj
+1 0 0 1 50 630 Tm /F1 11 Tf (with limited hardware. We release our preprocessing code to support reproducibility. ) Tj
+1 0 0 1 50 616 Tm /F1 11 Tf ( ) Tj
+1 0 0 1 50 602 Tm /F1 11 Tf (References ) Tj
+1 0 0 1 50 588 Tm /F1 11 Tf ([1] Chen L, Kumar R. Deep learning for healthcare analytics. J AI Med. 2024. ) Tj
+1 0 0 1 50 574 Tm /F1 11 Tf ([2] Wang Y, Lee M. AI applications in medical diagnosis. Nat Med. 2023. ) Tj
+1 0 0 1 50 560 Tm /F1 11 Tf ([3] Garcia R, Singh A. Machine learning for disease prediction. IEEE Trans. 2024. ) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+9 0 obj
+<< /Title (Federated Learning for Privacy-Preserving Healthcare Analytics) /Author (Ayesha Khan, Rohan Mehta, Sara Ali) /CreationDate (D:20241210090000Z) >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000004537 00000 n 
+0000004673 00000 n 
+0000006010 00000 n 
+0000006080 00000 n 
+0000006155 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R /Info 9 0 R >>
+startxref
+6327
+%%EOF
