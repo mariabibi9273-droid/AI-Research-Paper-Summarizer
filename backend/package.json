@@ -14,6 +14,7 @@
     "test:compare": "node scripts/test-compare.js",
     "test:citations": "node scripts/test-citations.js",
     "test:contact": "node scripts/test-contact.js",
+    "test:import": "node scripts/test-import.js",
     "test:dashboard": "node scripts/test-dashboard.js",
     "test:hardening": "node scripts/test-hardening.js",
     "sample:pdf": "node scripts/make-sample-pdf.js"

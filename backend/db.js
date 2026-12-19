@@ -20,5 +20,8 @@ if (!paperColumns.includes('summary_updated_at')) {
     "UPDATE papers SET summary_updated_at = created_at WHERE summary IS NOT NULL AND summary_updated_at IS NULL"
   );
 }
+if (!paperColumns.includes('doi')) {
+  db.exec('ALTER TABLE papers ADD COLUMN doi TEXT');
+}
 
 module.exports = db;

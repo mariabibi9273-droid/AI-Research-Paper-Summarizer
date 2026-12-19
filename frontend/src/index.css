@@ -2883,6 +2883,130 @@ input {
   display: none;
 }
 
+.upload-import-card {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(12, 16, 48, 0.55);
+  box-shadow: 0 12px 30px rgba(10, 13, 40, 0.2);
+}
+
+.upload-import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.upload-import-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--on-dark);
+}
+
+.upload-import-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.upload-import-tab {
+  min-width: 62px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--on-dark-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.upload-import-tab.is-active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.upload-import-tab:focus-visible,
+.upload-import-input:focus-visible,
+.upload-import-btn:focus-visible {
+  outline: 2px solid #c3bcff;
+  outline-offset: 2px;
+}
+
+.upload-import-form {
+  display: flex;
+  gap: 10px;
+}
+
+.upload-import-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(154, 143, 255, 0.45);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--on-dark);
+  font-size: 15px;
+}
+
+.upload-import-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.upload-import-btn {
+  flex-shrink: 0;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.upload-import-btn:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.upload-import-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.upload-import-hint {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--on-dark-muted);
+}
+
+.upload-import-error {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffb4a8;
+}
+
+@media (max-width: 640px) {
+  .upload-import-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .upload-import-form {
+    flex-direction: column;
+  }
+  .upload-import-btn {
+    width: 100%;
+  }
+}
+
 .upload-list-head {
   display: flex;
   align-items: center;

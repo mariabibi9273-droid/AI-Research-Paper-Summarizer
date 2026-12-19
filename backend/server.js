@@ -58,6 +58,14 @@ app.use(
   }),
   authRoutes
 );
+app.use(
+  '/api/papers/import',
+  rateLimit({
+    windowMs,
+    max: Number(process.env.IMPORT_RATE_LIMIT_MAX) || 20,
+    keyPrefix: 'import',
+  })
+);
 app.use('/api/papers', paperRoutes);
 app.use('/api/compare', compareRoutes);
 app.use('/api/citations', citationRoutes);

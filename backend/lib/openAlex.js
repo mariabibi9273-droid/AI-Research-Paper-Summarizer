@@ -1,6 +1,10 @@
 const WORK_SELECT =
   'id,doi,title,publication_year,cited_by_count,referenced_works,authorships,primary_location,type';
 
+// Extra fields used when importing a paper by DOI (metadata + open-access PDF + abstract).
+const IMPORT_SELECT =
+  'id,doi,title,publication_year,cited_by_count,authorships,primary_location,best_oa_location,locations,open_access,abstract_inverted_index,type';
+
 const DEFAULT_TIMEOUT_MS = 10000;
 
 const TITLE_STOPWORDS = new Set(
@@ -182,8 +186,48 @@ function selectBestMatch(title, results) {
   return { best, bestScore };
 }
 
+async function getWorkByDoi(doi) {
+  return fetchOpenAlex(`/works/https://doi.org/${doi}`, { select: IMPORT_SELECT });
+}
+
+/**
+ * OpenAlex stores abstracts as an inverted index ({ word: [positions...] }).
+ * Rebuild readable text from it for abstract-only imports.
+ */
+function abstractFromInvertedIndex(index) {
+  if (!index || typeof index !== 'object') return '';
+  const words = [];
+  for (const [word, positions] of Object.entries(index)) {
+    if (!Array.isArray(positions)) continue;
+    for (const position of positions) {
+      if (Number.isInteger(position) && position >= 0) words[position] = word;
+    }
+  }
+  return words
+    .filter((word) => typeof word === 'string')
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Picks the most reliable open-access PDF link from an OpenAlex work. */
+function pickPdfUrl(work) {
+  const candidates = [];
+  if (work?.best_oa_location?.pdf_url) candidates.push(work.best_oa_location.pdf_url);
+  if (Array.isArray(work?.locations)) {
+    for (const location of work.locations) {
+      if (location?.pdf_url) candidates.push(location.pdf_url);
+    }
+  }
+  // oa_url is sometimes a landing page, so only use it when no direct PDF URL exists.
+  if (work?.open_access?.oa_url) candidates.push(work.open_access.oa_url);
+  return (
+    candidates.find((value) => typeof value === 'string' && /^https?:\/\//i.test(value)) || null
+  );
+}
+
 async function findWorkByPaper(paper) {
-  const doi = extractDoi(paper?.text);
+  const doi = paper?.doi || extractDoi(paper?.text);
   if (doi) {
     try {
       const work = await fetchOpenAlex(`/works/https://doi.org/${doi}`, {
@@ -295,6 +339,10 @@ async function getCitationNetwork(paper, { limit = 6 } = {}) {
 // Re-export helper for tests/route error handling.
 module.exports = {
   getCitationNetwork,
+  getWorkByDoi,
+  abstractFromInvertedIndex,
+  pickPdfUrl,
+  extractAuthors,
   titleSimilarity,
   extractDoi,
   toWorkSummary,

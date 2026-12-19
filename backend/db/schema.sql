@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS papers (
   authors     TEXT,
   year        TEXT,
   venue       TEXT,
+  doi         TEXT,
   file_path   TEXT,
   text        TEXT,
   summary     TEXT,

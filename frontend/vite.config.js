@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Allow temporary Cloudflare quick-tunnel URLs during demos.
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       // Local backend (backend/server.js)
       '/api': {

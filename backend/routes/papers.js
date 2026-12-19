@@ -3,11 +3,13 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { PDFParse } = require('pdf-parse');
 const db = require('../db');
 const auth = require('../middleware/auth');
 const { generateSummary } = require('../lib/summarizer');
 const { rankRelated } = require('../lib/similarity');
+const { extractPdf } = require('../lib/pdfText');
+const { importPaper, ImportError } = require('../lib/paperImport');
+const { extractDoi } = require('../lib/openAlex');
 
 const router = express.Router();
 const backendRoot = path.resolve(__dirname, '..');
@@ -61,7 +63,7 @@ function uploadPdf(req, res, next) {
 }
 
 const insertPaper = db.prepare(
-  'INSERT INTO papers (user_id, title, authors, year, venue, file_path, text) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  'INSERT INTO papers (user_id, title, authors, year, venue, file_path, text, doi) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
 );
 const findPaper = db.prepare('SELECT * FROM papers WHERE id = ? AND user_id = ?');
 const findPaperById = db.prepare('SELECT * FROM papers WHERE id = ?');
@@ -84,6 +86,7 @@ const toPaper = (row, { includeText = false } = {}) => ({
   authors: row.authors,
   year: row.year,
   venue: row.venue,
+  doi: row.doi || null,
   fileName: row.file_path ? path.basename(row.file_path) : null,
   isFavorite: row.is_favorite === 1,
   hasSummary: row.summary != null,
@@ -114,18 +117,7 @@ router.post('/', uploadPdf, async (req, res, next) => {
   const absPath = req.file.path;
   try {
     const buffer = fs.readFileSync(absPath);
-    const parser = new PDFParse({ data: new Uint8Array(buffer) });
-
-    let textResult;
-    let info;
-    try {
-      textResult = await parser.getText({ pageJoiner: '' });
-      info = await parser.getInfo();
-    } finally {
-      await parser.destroy();
-    }
-
-    const text = (textResult.text || '').replace(/\u0000/g, '').trim();
+    const { text, info } = await extractPdf(buffer);
     if (!text) {
       fs.rmSync(absPath, { force: true });
       return res.status(400).json({
@@ -155,7 +147,8 @@ router.post('/', uploadPdf, async (req, res, next) => {
       year,
       venue,
       filePath,
-      text
+      text,
+      extractDoi(text)
     );
     const paper = findPaper.get(result.lastInsertRowid, req.user.id);
 
@@ -166,6 +159,73 @@ router.post('/', uploadPdf, async (req, res, next) => {
       return res.status(400).json({ error: 'Could not read this PDF. The file may be corrupt.' });
     }
     next(err);
+  }
+});
+
+// POST /api/papers/import — add a paper from a DOI or a PDF/arXiv URL
+router.post('/import', async (req, res, next) => {
+  const body = req.body || {};
+  const doi = typeof body.doi === 'string' ? body.doi.trim() : '';
+  const url = typeof body.url === 'string' ? body.url.trim() : '';
+
+  if ((!doi && !url) || (doi && url)) {
+    return res.status(400).json({ error: 'Provide either a DOI or a PDF/arXiv URL.' });
+  }
+  if (doi.length > 300 || url.length > 2000) {
+    return res.status(400).json({ error: 'Input is too long.' });
+  }
+
+  let imported;
+  try {
+    imported = await importPaper({ doi: doi || null, url: url || null });
+  } catch (err) {
+    if (err instanceof ImportError) {
+      return res.status(err.status >= 400 && err.status < 600 ? err.status : 400).json({
+        error: err.message,
+      });
+    }
+    return next(err);
+  }
+
+  let filePath = null;
+  if (imported.pdfBuffer) {
+    const dir = path.join(uploadsRoot, String(req.user.id));
+    fs.mkdirSync(dir, { recursive: true });
+    const slug =
+      String(imported.title || '')
+        .replace(/[^a-z0-9-_]+/gi, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'imported-paper';
+    const fileName = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${slug}.pdf`;
+    const absPath = path.join(dir, fileName);
+    fs.writeFileSync(absPath, imported.pdfBuffer);
+    filePath = path.relative(backendRoot, absPath).split(path.sep).join('/');
+  }
+
+  try {
+    const result = insertPaper.run(
+      req.user.id,
+      cleanText(imported.title, 300) || 'Untitled',
+      cleanText(imported.authors, 300),
+      cleanText(imported.year, 10),
+      cleanText(imported.venue, 200),
+      filePath,
+      imported.text,
+      cleanText(imported.doi, 120)
+    );
+    const paper = findPaper.get(result.lastInsertRowid, req.user.id);
+    return res.status(201).json({
+      paper: toPaper(paper, { includeText: true }),
+      source: {
+        kind: doi ? 'doi' : 'url',
+        doi: imported.doi || null,
+        pdfUrl: imported.pdfUrl || null,
+        usedAbstract: Boolean(imported.usedAbstract),
+      },
+    });
+  } catch (err) {
+    if (filePath) fs.rmSync(path.resolve(backendRoot, filePath), { force: true });
+    return next(err);
   }
 });
 

@@ -1853,6 +1853,10 @@ const UploadScreen = () => {
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
   const [loadingRecent, setLoadingRecent] = useState(true)
+  const [importMode, setImportMode] = useState('doi')
+  const [importValue, setImportValue] = useState('')
+  const [importError, setImportError] = useState('')
+  const [importing, setImporting] = useState(false)
   const inputRef = useRef(null)
 
   const updateUpload = (id, patch) => {
@@ -1909,6 +1913,58 @@ const UploadScreen = () => {
           progress: 0,
         })
       })
+  }
+
+  const startImport = async () => {
+    const value = importValue.trim()
+    if (!value) {
+      setImportError(
+        importMode === 'doi'
+          ? 'Enter a DOI, for example 10.48550/arXiv.1706.03762'
+          : 'Enter a PDF or arXiv link, for example https://arxiv.org/abs/1706.03762',
+      )
+      return
+    }
+    setImportError('')
+    setImporting(true)
+    const entryId = `import-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    const label = importMode === 'doi' ? `DOI: ${value}` : value
+    setUploads((list) => [
+      {
+        id: entryId,
+        name: label,
+        size: '',
+        progress: 60,
+        state: 'importing',
+        title: importMode === 'doi' ? 'Looking up DOI on OpenAlex...' : 'Downloading PDF...',
+      },
+      ...list,
+    ])
+    try {
+      const data = await api('/api/papers/import', {
+        method: 'POST',
+        body: importMode === 'doi' ? { doi: value } : { url: value },
+      })
+      const paper = data?.paper
+      updateUpload(entryId, {
+        state: 'done',
+        progress: 100,
+        paperId: paper?.id,
+        title: paper?.title,
+        name: paper?.fileName || paper?.title || label,
+      })
+      setImportValue('')
+    } catch (err) {
+      if (err.status !== 401) {
+        updateUpload(entryId, {
+          state: 'error',
+          progress: 0,
+          error: err.message,
+        })
+      }
+    } finally {
+      setImporting(false)
+    }
   }
 
   const addFiles = (fileList) => {
@@ -1982,6 +2038,72 @@ const UploadScreen = () => {
         </div>
       </div>
 
+      <div className="upload-import-card">
+        <div className="upload-import-head">
+          <h3 className="upload-import-title">Or add by DOI / URL</h3>
+          <div className="upload-import-tabs" role="tablist" aria-label="Import method">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={importMode === 'doi'}
+              className={`upload-import-tab${importMode === 'doi' ? ' is-active' : ''}`}
+              onClick={() => {
+                setImportMode('doi')
+                setImportError('')
+              }}
+            >
+              DOI
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={importMode === 'url'}
+              className={`upload-import-tab${importMode === 'url' ? ' is-active' : ''}`}
+              onClick={() => {
+                setImportMode('url')
+                setImportError('')
+              }}
+            >
+              URL
+            </button>
+          </div>
+        </div>
+        <form
+          className="upload-import-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            startImport()
+          }}
+        >
+          <input
+            type="text"
+            className="upload-import-input"
+            value={importValue}
+            onChange={(event) => setImportValue(event.target.value)}
+            placeholder={
+              importMode === 'doi'
+                ? '10.48550/arXiv.1706.03762 or https://doi.org/...'
+                : 'https://arxiv.org/abs/1706.03762 or direct .pdf link'
+            }
+            aria-label={importMode === 'doi' ? 'Paper DOI' : 'Paper URL'}
+            disabled={importing}
+          />
+          <button type="submit" className="upload-import-btn" disabled={importing}>
+            {importing ? 'Adding...' : 'Add Paper'}
+          </button>
+        </form>
+        <p className="upload-import-hint">
+          {importMode === 'doi'
+            ? 'Paste a DOI registered on OpenAlex. If an open-access PDF exists it is downloaded; otherwise the abstract is saved.'
+            : 'Paste a direct PDF link or an arXiv abs/pdf link. Publisher pages that need a login cannot be imported.'}
+        </p>
+        {importError && (
+          <p className="upload-import-error" role="alert">
+            {importError}
+          </p>
+        )}
+      </div>
+
       <div className="upload-list-head">
         <h3 className="upload-list-title">Uploads</h3>
         <span className="upload-count-badge">{uploads.length} files</span>
@@ -1996,10 +2118,11 @@ const UploadScreen = () => {
         {uploads.map((upload) => {
           const done = upload.state === 'done'
           const failed = upload.state === 'error'
+          const importingRow = upload.state === 'importing'
           return (
             <div
               key={upload.id}
-              className={`upload-row${done ? ' is-done' : ''}${failed ? ' is-error' : ''}`}
+              className={`upload-row${done ? ' is-done' : ''}${failed ? ' is-error' : ''}${importingRow ? ' is-importing' : ''}`}
             >
               <span className="upload-row-icon">
                 <CloudUpIcon size={26} />
@@ -2018,12 +2141,14 @@ const UploadScreen = () => {
                     ? upload.error
                     : done
                       ? `${upload.size ? `${upload.size} • ` : ''}${upload.title ? `Saved: ${upload.title}` : 'Saved in library'}`
-                      : `${upload.size} • Uploading...`}
+                      : importingRow
+                        ? upload.title || 'Importing...'
+                        : `${upload.size} • Uploading...`}
                 </p>
               </div>
               <div className="upload-row-progress">
                 <span className="upload-row-percent">
-                  {failed ? 'Failed' : done ? `✓${upload.progress}%` : `${upload.progress}%`}
+                  {failed ? 'Failed' : importingRow ? `${upload.progress}%` : done ? `✓${upload.progress}%` : `${upload.progress}%`}
                 </span>
                 <div
                   className="upload-row-bar"
